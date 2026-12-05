@@ -1,0 +1,15 @@
+{
+  "port": "COM9",
+  "baud": 115200,
+  "port_opened": false,
+  "tx_frames": 0,
+  "tx_bytes": 0,
+  "feedback_read": false,
+  "nonzero_commands_sent": false,
+  "status": "error",
+  "error": "could not open port 'COM9': PermissionError(13, '拒绝访问。', None, 5)",
+  "execution_context": {
+    "is_app_container": true,
+    "integrity_level": "Low"
+  }
+}

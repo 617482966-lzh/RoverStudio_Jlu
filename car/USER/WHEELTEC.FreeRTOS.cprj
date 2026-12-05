@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<cprj schemaVersion="0.0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="CPRJ.xsd">
+
+  <created timestamp="2025-07-23T20:35:13" tool="uVision V5.31.0.0"/>
+
+  <info isLayer="false">
+    <description/>
+    <category/>
+    <keywords/>
+    <license/>
+    <url/>
+  </info>
+
+  <packages>
+    <package name="STM32F4xx_DFP" vendor="Keil"/>
+  </packages>
+
+  <compilers>
+    <compiler name="AC5" version="5.0.0:5.99.99"/>
+  </compilers>
+
+  <target Ddsp="NO_DSP" Dendian="Little-endian" Dfpu="SP_FPU" Dmve="NO_MVE" Dname="STM32F407ZG" Dsecure="Non-secure" Dtz="NO_TZ" Dvendor="STMicroelectronics:13">
+    <output list="../OBJ/" name="WHEELTEC" obj="../OBJ/" type="exe"/>
+    <ldflags add="--callgraph --entry=Reset_Handler --info sizes --info summarysizes --info totals --info unused --info veneers --load_addr_map_info --map --strict --summary_stderr --symbols --xref" compiler="AC5" file="./WHEELTEC.FreeRTOS.sct"/>
+    <cflags add="--apcs=interwork --c99 --split_sections -DARM_MATH_CM4 -DSTM32F40_41xxx -DUSE_STDPERIPH_DRIVER -DUSE_USB_OTG_FS -D__CC_ARM -D__FPU_PRESENT=&quot;1&quot; -D__TARGET_FPU_VFP -I ../AutoRecharge -I ../BALANCE -I ../CORE -I ../FWLIB/inc -I ../FreeRTOS/include -I ../FreeRTOS/portable/RVDS/ARM_CM4F -I ../HARDWARE -I ../HARDWARE/ICM20948 -I ../HARDWARE/LED -I ../HARDWARE/MPU6050 -I ../HARDWARE/USB/STM32_USB_HOST_Library/Class/HID/inc -I ../HARDWARE/USB/STM32_USB_HOST_Library/Core/inc -I ../HARDWARE/USB/STM32_USB_OTG_Driver/inc -I ../HARDWARE/USB/USB_APP/Inc -I ../SYSTEM/delay -I ../SYSTEM/sys -I ../SYSTEM/usart -I ../USER -IC:/Users/ZYQ/AppData/Local/Arm/Packs/Keil/STM32F4xx_DFP/2.13.0/Device/Include -ID:/Keil_v5/ARM/CMSIS/Include -O2 -g" compiler="AC5"/>
+    <asflags add="--apcs=interwork  --xref -IC:/Users/ZYQ/AppData/Local/Arm/Packs/Keil/STM32F4xx_DFP/2.13.0/Device/Include -ID:/Keil_v5/ARM/CMSIS/Include -g" compiler="AC5"/>
+  </target>
+
+  <files>
+    <group name="Updatelog">
+      <file category="doc" name="../更新记录.txt"/>
+    </group>
+    <group name="USER">
+      <file category="sourceC" name="./main.c"/>
+      <file category="sourceC" name="./stm32f4xx_it.c"/>
+      <file category="sourceC" name="./system_stm32f4xx.c"/>
+    </group>
+    <group name="HARDWARE">
+      <file category="sourceC" name="../HARDWARE/adc.c"/>
+      <file category="sourceC" name="../HARDWARE/can.c"/>
+      <file category="sourceC" name="../HARDWARE/encoder.c"/>
+      <file category="sourceC" name="../HARDWARE/key.c"/>
+      <file category="sourceC" name="../HARDWARE/LED.C"/>
+      <file category="sourceC" name="../HARDWARE/motor.c"/>
+      <file category="sourceC" name="../HARDWARE/oled.c"/>
+      <file category="sourceC" name="../HARDWARE/pstwo.c"/>
+      <file category="sourceC" name="../HARDWARE/timer.c"/>
+      <file category="sourceC" name="../HARDWARE/usartx.c"/>
+      <file category="sourceC" name="../AutoRecharge/AutoRecharge.c"/>
+      <file category="sourceC" name="../HARDWARE/ICM20948/ICM20948.c"/>
+      <file category="sourceC" name="../HARDWARE/MPU6050/MPU6050.c"/>
+      <file category="sourceC" name="../HARDWARE/I2C.c"/>
+    </group>
+    <group name="SYSTEM">
+      <file category="sourceC" name="../SYSTEM/delay/delay.c"/>
+      <file category="sourceC" name="../SYSTEM/sys/sys.c"/>
+      <file category="sourceC" name="../SYSTEM/usart/usart.c"/>
+    </group>
+    <group name="CORE">
+      <file category="sourceAsm" name="../CORE/startup_stm32f40_41xxx.s"/>
+    </group>
+    <group name="FWLIB">
+      <file category="sourceC" name="../FWLIB/src/misc.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_gpio.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_rcc.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_syscfg.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_usart.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_adc.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_can.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_tim.c"/>
+      <file category="sourceC" name="../FWLIB/src/stm32f4xx_pwr.c"/>
+    </group>
+    <group name="FreeRTOS_CORE">
+      <file category="sourceC" name="../FreeRTOS/croutine.c"/>
+      <file category="sourceC" name="../FreeRTOS/event_groups.c"/>
+      <file category="sourceC" name="../FreeRTOS/list.c"/>
+      <file category="sourceC" name="../FreeRTOS/queue.c"/>
+      <file category="sourceC" name="../FreeRTOS/tasks.c"/>
+      <file category="sourceC" name="../FreeRTOS/timers.c"/>
+    </group>
+    <group name="FreeRTOS_PORTABLE">
+      <file category="sourceC" name="../FreeRTOS/portable/RVDS/ARM_CM4F/port.c"/>
+      <file category="sourceC" name="../FreeRTOS/portable/MemMang/heap_4.c"/>
+    </group>
+    <group name="Balance">
+      <file category="sourceC" name="../BALANCE/system.c"/>
+      <file category="sourceC" name="../BALANCE/balance.c"/>
+      <file category="sourceC" name="../BALANCE/can_vehicle.c"/>
+      <file category="sourceC" name="../BALANCE/robot_select_init.c"/>
+      <file category="sourceC" name="../BALANCE/show.c"/>
+      <file category="sourceC" name="../BALANCE/imu_task.c"/>
+    </group>
+    <group name="USB_OTG">
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_OTG_Driver/src/usb_core.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_OTG_Driver/src/usb_hcd.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_OTG_Driver/src/usb_hcd_int.c"/>
+    </group>
+    <group name="USB_HOST">
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_HOST_Library/Core/src/usbh_core.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_HOST_Library/Core/src/usbh_hcs.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_HOST_Library/Core/src/usbh_ioreq.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_HOST_Library/Core/src/usbh_stdreq.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/STM32_USB_HOST_Library/Class/HID/src/usbh_hid_core.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/USB_APP/usbh_hid_joy.c"/>
+    </group>
+    <group name="USB_APP">
+      <file category="sourceC" name="../HARDWARE/USB/USB_APP/usb_bsp.c"/>
+      <file category="sourceC" name="../HARDWARE/USB/USB_APP/usbh_usr.c"/>
+    </group>
+  </files>
+
+</cprj>

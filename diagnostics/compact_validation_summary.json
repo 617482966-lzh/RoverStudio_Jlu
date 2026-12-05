@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "version": "sdo-compact-e4-v1",
+  "canonical_project": "C:\\Users\\www61\\OneDrive\\JLU\\pycharm_code\\RoverStudio_Jlu",
+  "control": "PDO",
+  "monitor": "read-only SDO",
+  "dynamic_target_hz": 10,
+  "serial_publish_hz": 10,
+  "object_count": 47,
+  "dynamic_count": 12,
+  "slow_count": 35,
+  "legacy_chassis_bytes": 24,
+  "compact_payload_original_bytes": 332,
+  "compact_max_bytes": 343,
+  "combined_previous_bytes": 408,
+  "combined_max_bytes": 367,
+  "lossless": true,
+  "codec": "raw or RLE8, only if smaller",
+  "golden_c_fixture": {
+    "compact_bytes": 100,
+    "payload_bytes": 89,
+    "combined_bytes": 124,
+    "combined_reduction_percent": 69.6078431372549,
+    "cross_language": "actual production C encoder -> Python decoder passed",
+    "sequence": 305419896,
+    "tick_ms": 1000,
+    "field_id": 2
+  },
+  "builds": {
+    "debug": "passed",
+    "release": "passed",
+    "can_vehicle_disabled": "passed"
+  },
+  "firmware_native_suites": 11,
+  "firmware_independent_checks": 314,
+  "additional_repeated_disabled_checks": 5,
+  "native_counts": [
+    32,
+    6,
+    11,
+    58,
+    54,
+    39,
+    37,
+    8,
+    18,
+    23,
+    28
+  ],
+  "python_unittest_cases": 138,
+  "gui_preview": "diagnostics/sdo_compact_monitor_preview.png",
+  "assistant_flashed": false,
+  "real_serial_opened": false,
+  "real_motor_measurements": false,
+  "artifacts": [
+    {
+      "path": "car/build/debug/firmware.hex",
+      "bytes": 255403,
+      "sha256": "12e4a280bb94aca7c8f2999722bf5effd2110a0ca8834597f67fa8787889a67b"
+    },
+    {
+      "path": "car/build/debug/firmware.elf",
+      "bytes": 1465268,
+      "sha256": "15a9da46c15310de903709807be87b100e7e08206a0e5bd2acc1db96c270a583"
+    },
+    {
+      "path": "car/build/release/firmware.hex",
+      "bytes": 257248,
+      "sha256": "b922ed69dc77f9fc7b4a0c6ea7fb2f3687daf6836d1b7d4e3457b192cf07f707"
+    },
+    {
+      "path": "car/build/release/firmware.elf",
+      "bytes": 152772,
+      "sha256": "03bf870d230074927f9e76e81475c6a7d29893f1661b08438acee879b56c053d"
+    },
+    {
+      "path": "car/HARDWARE/can_telemetry.c",
+      "bytes": 10289,
+      "sha256": "046c0b0436f42125ccf84ae6a0b02d067d5fe5e1533fe2ea6b0414aa780ba0ce"
+    },
+    {
+      "path": "car/HARDWARE/can_telemetry.h",
+      "bytes": 1727,
+      "sha256": "c08e52ac5da04ddbb7a136d91cdbe2fdb01386eb863c08358825c85b82db1f5c"
+    },
+    {
+      "path": "can_sdo_feedback.py",
+      "bytes": 17446,
+      "sha256": "614102e95420fb420b4388093da36fcc079276dba8fa6036670dfe220bffcfcd"
+    },
+    {
+      "path": "chassis_control_gui.py",
+      "bytes": 24025,
+      "sha256": "e55e90fc106476896274d855386063af01eeb0f136b5ac1fc33bae8fce5b5f16"
+    },
+    {
+      "path": "protocol/fixtures/sdo_compact_c_fixture.bin",
+      "bytes": 100,
+      "sha256": "36cab3c6753709bb9cd3eec52829f54979ffdd18337f96ac1600ae78566710c4"
+    },
+    {
+      "path": "protocol/fixtures/sdo_compact_c_fixture.hex",
+      "bytes": 300,
+      "sha256": "45875b6b7f9d6af4c2a58f93e8a483be35e9fdb5e9e6bb2558b73ff6f105f633"
+    },
+    {
+      "path": "CODEX_HANDOFF.md",
+      "bytes": 7166,
+      "sha256": "e493d2682ae285748efd32a054bb2f9b517915e591e0d1d28b1db3123c2295a6"
+    },
+    {
+      "path": "docs/SESSION_LOG.md",
+      "bytes": 4880,
+      "sha256": "b2675cad98e2e50165b248be1e73450a9b52711d54ebc09b4cdc255401833d20"
+    },
+    {
+      "path": "docs/conversations/2026-12-05.md",
+      "bytes": 2475,
+      "sha256": "8c80946804ebdee67e8db65abb7d4ed87838d256b866833f09ed8079067ce088"
+    },
+    {
+      "path": "CAN_SDO反馈协议.md",
+      "bytes": 11671,
+      "sha256": "4e42e6dfeedef7f2aeee54872873e5976574a7201ee0bc69f35e6abbbaa8f83c"
+    }
+  ]
+}

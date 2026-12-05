@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "STM32F407VE - 调试（下载后停在 main）",
+      "type": "stlinkgdbtarget",
+      "request": "launch",
+      "origin": "snippet",
+      "cwd": "${workspaceFolder}",
+      "deviceName": "STM32F407VE",
+      "deviceCore": "Cortex-M4",
+      "gdb": "${workspaceFolder}/.tools/bin/arm-none-eabi-gdb.exe",
+      "preBuild": "",
+      "preLaunchTask": "Build firmware (Debug)",
+      "runEntry": "main",
+      "imagesAndSymbols": [
+        {
+          "imageFileName": "${workspaceFolder}/build/debug/firmware.elf",
+          "symbolFileName": "${workspaceFolder}/build/debug/firmware.elf"
+        }
+      ],
+      "serverExe": "ST-LINK_gdbserver.exe",
+      "serverCwd": "${env:LOCALAPPDATA}/STM32Cube/bundles/stlink-gdbserver/7.14.0+st.2/bin",
+      "serverCubeProgPath": "${env:LOCALAPPDATA}/STM32Cube/bundles/programmer/2.24.0+st.1/bin",
+      "serverInterface": "SWD",
+      "serverInterfaceFrequency": "1000",
+      "serverReset": "Software system reset",
+      "serverVerify": true,
+      "serverRtos": {
+        "enabled": false
+      },
+      "liveWatch": {
+        "enabled": false
+      },
+      "serverSemihosting": {
+        "enabled": false
+      },
+      "serverStartupDelay": 1000
+    }
+  ]
+}

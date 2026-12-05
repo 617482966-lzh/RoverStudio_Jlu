@@ -1,0 +1,79 @@
+--- a/car/HARDWARE/usartx.c
++++ b/car/HARDWARE/usartx.c
+@@ -4,6 +4,19 @@
+ SEND_AutoCharge_DATA Send_AutoCharge_Data;
+ CAN_Device devices[16];
+ u8 de_count;  
++
++// A differential chassis uses wheel-speed differences for all yaw commands.
++// Reset the PS2-only mode when a valid serial velocity command takes control.
++static void Prepare_Differential_Serial_Control(void)
++{
++    if(Car_Mode==Diff_Car || Car_Mode==FourWheel_Car ||
++       Car_Mode==FourWheel_Car_V550 || Car_Mode==Tank_Car)
++    {
++        Move_Y=0;
++        Zero_radius_Turn=0;
++    }
++}
++
+ /**************************************************************************
+ Function: Usartx3, Usartx1,Usartx5 and CAN send data task 
+ Input   : none
+@@ -49,8 +62,7 @@
+ 	float angleB;
+ 	int32_t speed_diffA;
+ 	int32_t speed_diffB;
+-	if (start_position_flagLB==1 && start_position_flagRA==1)
+-	{
++	// Frame packing must run even before steering position initialization.
+ 	//According to different vehicle types, different kinematics algorithms were selected to carry out the forward kinematics solution, 
+ 	//and the three-axis velocity was obtained from each wheel velocity
+ 	//根据不同车型选择不同运动学算法进行运动学正解，从各车轮速度求出三轴速度
+@@ -69,6 +81,14 @@
+ 		  break; 
+     
+ 		case Akm_Car:
++            // Only Ackermann odometry needs both initial steering positions.
++            if(start_position_flagLB!=1 || start_position_flagRA!=1)
++            {
++                Send_Data.Sensor_Str.X_speed=0;
++                Send_Data.Sensor_Str.Y_speed=0;
++                Send_Data.Sensor_Str.Z_speed=0;
++                break;
++            }
+ 			speed_diffA = (int32_t)MOTOR_A.position-(int32_t)start_position_motorRA;
+ 			speed_diffB = (int32_t)MOTOR_B.position-(int32_t)start_position_motorRA;
+ 			angleA=(float)((speed_diffA)*2.0f*3.14f)/81.0f/32768.0f;
+@@ -206,7 +226,6 @@
+ 	Send_AutoCharge_Data.buffer[5] = Allow_Recharge;										//是否开启自动回充
+ 	Send_AutoCharge_Data.buffer[6] = Check_Sum_AutoCharge(6,1);								//校验位
+ 	Send_AutoCharge_Data.buffer[7] = Send_AutoCharge_Data.AutoCharge_Str.Frame_Tail;		//帧尾0x7F
+-	}
+ 	///////////////////////自动回充相关变量赋值/////////////////////
+ 	
+ }
+@@ -663,6 +682,7 @@
+ 						//从串口数据求三轴目标速度，分高8位和低8位 单位mm/s
+ 						Move_X=XYZ_Target_Speed_transition(rxbuf[3],rxbuf[4]);
+ 						Move_Y=XYZ_Target_Speed_transition(rxbuf[5],rxbuf[6]);
++						Prepare_Differential_Serial_Control();
+ 						Vz    =XYZ_Target_Speed_transition(rxbuf[7],rxbuf[8]);
+ 						if(Car_Mode==Akm_Car)
+ 						{
+@@ -872,6 +892,7 @@
+ 							//从串口数据求三轴目标速度， 单位m/s
+ 							Move_X=XYZ_Target_Speed_transition(Receive_Data.buffer[3],Receive_Data.buffer[4]);
+ 							Move_Y=XYZ_Target_Speed_transition(Receive_Data.buffer[5],Receive_Data.buffer[6]);
++							Prepare_Differential_Serial_Control();
+ 							Vz    =XYZ_Target_Speed_transition(Receive_Data.buffer[7],Receive_Data.buffer[8]);
+ 							if(Car_Mode==Akm_Car)
+ 							{
+@@ -978,6 +999,7 @@
+ 						//从串口数据求三轴目标速度， 单位m/s
+ 						Move_X=XYZ_Target_Speed_transition(Receive_Data.buffer[3],Receive_Data.buffer[4]);
+ 						Move_Y=XYZ_Target_Speed_transition(Receive_Data.buffer[5],Receive_Data.buffer[6]);
++						Prepare_Differential_Serial_Control();
+ 						Vz    =XYZ_Target_Speed_transition(Receive_Data.buffer[7],Receive_Data.buffer[8]);
+ 						if(Car_Mode==Akm_Car)
+ 						{

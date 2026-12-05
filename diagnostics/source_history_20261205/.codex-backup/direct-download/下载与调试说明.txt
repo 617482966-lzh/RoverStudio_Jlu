@@ -1,0 +1,52 @@
+STM32F407VET6 下载与调试
+
+原先不能下载的主要原因：
+1. launch.json 是 Windows cppvsdbg 配置，目标还是占位的 a.exe。STM32 固件应由 ST-Link 下载，不能当 Windows 程序运行。
+2. 工作区设备选择是 STM32F407VET6，ST-Link 实测 Flash 为 512KB；原 CMake 链接脚本使用 ZG 的 1MB。当前 CMake 已改用 cmake/stm32f407ve.ld 的 512KB 范围。
+
+下载并调试（F5）
+
+在 VS Code“运行和调试”中选择：
+  STM32F407VE - ST-Link Download and Debug
+然后按 F5。
+这会先执行 Build firmware (Debug)，再通过 SWD 下载 build/debug/firmware.elf，校验后停在 main。
+按 F5 继续运行程序，Shift+F5 停止调试。
+不要使用右上角“运行 C/C++ 文件”或“在终端中启动目标”；这些入口面向本机程序，不是 STM32 烧录入口。
+
+只下载并运行
+
+按 Ctrl+Shift+P，执行 Tasks: Run Task，选择：
+  Flash firmware (Debug, verify and run)
+或：
+  Flash firmware (Release, verify and run)
+任务会自动构建对应版本，下载 firmware.hex，校验并复位运行。
+Ctrl+Shift+B 默认只构建 Debug，不烧录。
+
+命令行方式（工程根目录）
+
+仅检查连接，不写入也不复位：
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\flash.ps1 -CheckOnly
+
+构建、下载、校验并运行 Debug：
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\flash.ps1 -Preset debug
+
+只显示下载命令，不操作硬件：
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\flash.ps1 -SkipBuild -DryRun
+
+如果程序占用调试接口、普通模式无法连接，连接 NRST 后可使用：
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\flash.ps1 -Preset debug -ConnectMode UR
+
+连接与文件
+
+当前已检测到 ST-Link V2、目标电压 3.18V、器件 ID 0x413、Cortex-M4、512KB Flash。
+下载接口使用 SWD，频率设置 1000kHz。需连接目标电源、GND、SWDIO、SWCLK；UR 模式还需 NRST。
+ELF/HEX 内含地址，无需另填偏移；BIN 的下载起始地址为 0x08000000。
+下载脚本自动寻找已安装的 STM32CubeProgrammer，不需要把它加入系统 PATH。
+F5 配置使用本机已安装的 STM32Cube ST-Link GDB 扩展和工具。
+构建任务直接调用工程内工具，不依赖 cube-cmake 是否在终端 PATH 中。
+
+本次验证范围
+
+已通过：真实 ST-Link 热连接、目标识别、下载参数 dry-run、launch 配置字段与工具路径检查、Debug/Release 编译链接。
+尚未执行擦除、写入、复位或 F5 下载会话。车辆运行时请按实际台架条件控制轮子和电机供电。
+旧 launch.json 与 CMakeLists.txt 已备份到 .codex-backup/download-config。

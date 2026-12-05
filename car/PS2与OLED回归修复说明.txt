@@ -1,0 +1,30 @@
+PS2 与 OLED 同时失效的回归修复
+
+已从当前开发板只读取得故障记录，并核对板端复位向量与本地固件一致：
+  SystemFault.reason = 1（断言）
+  file = FreeRTOS/portable/GCC/ARM_CM4F/port.c
+  line = 742：ucCurrentPriority >= ucMaxSysCallPriority
+  IPSR = 0x24，对应 CAN1_RX0 中断
+  NVIC 优先级寄存器 0xE000E414 = 0（CAN1_RX0 实际优先级为 0）
+
+根因：CAN 初始化中使用 NVIC_Init(...DISABLE)，本工程的 STM32 标准库在 DISABLE 分支只关闭中断，不写入优先级。
+随后 CAN 任务直接使能该中断，第一次收到 CAN 帧并调用 FreeRTOS FromISR API 时触发断言，全系统停住。OLED 尚未刷新，USB 主机也无法继续枚举和配对。
+故障记录中 IMU_task 是当时被中断的任务，不代表 IMU 任务自身出错。
+
+修复：HARDWARE/can.c 在保持中断关闭时，单独调用 NVIC_SetPriority 设置为 6；CAN 任务使能前再次检查其优先级符合 FreeRTOS 要求。
+不关闭断言，不修改内核优先级检查。
+scripts/test-can-irq.mjs 对实际 CAN 初始化函数检查延迟使能、优先级设置及失败路径。
+
+另外修复了手柄相关回归：
+  USB HID 完成报告优先消费，避免轮询到期时跳过已收到的数据。
+  兼容 Android 型 USB 接收器的 13/14 字节报告。
+  USB 主机按 1ms 服务，扩充 PS2 任务栈。
+  请求周期性 HID 报告，区分 USB 链路存活与实际控制报告。
+  锁存短 Start 按键，恢复 Start 加前推的接管操作。
+  过期的非零控制报告仍会停车，USB 真正断线才清除 Start 授权。
+
+重新下载更新后的 build/debug/firmware.hex 或 build/release/firmware.hex。
+当前 Ctrl+Shift+B 会构建并仅下载/校验/复位运行，不进入调试。
+上电控制等待仍为约 10 秒，再按 Start 并推动前进摇杆验证接管。
+
+硬件故障读取没有执行擦除、烧录或复位。修复固件的编译和桌面回归不能代替重新下载后的 OLED、USB 指示灯及电机台架验证。

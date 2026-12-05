@@ -1,0 +1,65 @@
+{
+  "inventory": {
+    "ports": [
+      {
+        "port": "COM3",
+        "description": "蓝牙链接上的标准串行 (COM3)",
+        "hwid": "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG&0000\\7&2F57E153&1&000000000000_00000000",
+        "vid": null,
+        "pid": null,
+        "serial_number": null
+      },
+      {
+        "port": "COM4",
+        "description": "蓝牙链接上的标准串行 (COM4)",
+        "hwid": "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_VID&0001027D_PID&410A\\7&2F57E153&1&D00DF7991609_C00000000",
+        "vid": null,
+        "pid": null,
+        "serial_number": null
+      },
+      {
+        "port": "COM9",
+        "description": "USB-Enhanced-SERIAL CH9102 (COM9)",
+        "hwid": "USB VID:PID=1A86:55D4 SER=5A37020565 LOCATION=1-5.3",
+        "vid": 6790,
+        "pid": 21972,
+        "serial_number": "5A37020565"
+      }
+    ],
+    "duplicate_com_names": [],
+    "interfaces": [
+      {
+        "description": "蓝牙链接上的标准串行 (COM3)",
+        "path": "\\\\?\\bthenum#{00001101-0000-1000-8000-00805f9b34fb}_localmfg&0000#7&2f57e153&1&000000000000_00000000#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "蓝牙链接上的标准串行 (COM4)",
+        "path": "\\\\?\\bthenum#{00001101-0000-1000-8000-00805f9b34fb}_vid&0001027d_pid&410a#7&2f57e153&1&d00df7991609_c00000000#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "USB-Enhanced-SERIAL CH9102 (COM9)",
+        "path": "\\\\?\\usb#vid_1a86&pid_55d4#5a37020565#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      }
+    ]
+  },
+  "measurement": {
+    "port": "COM9",
+    "baud": 115200,
+    "rx_bytes": 1561,
+    "tx_bytes": 55,
+    "valid_frames": 0,
+    "motion_verified": false,
+    "last_frames": [],
+    "first_rx_hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+    "port_opened": true,
+    "rx_zero_bytes": 1561,
+    "command_acceptance": "unverified_no_command_ack_in_protocol",
+    "rx_bytes_before_probe": 961,
+    "valid_frames_before_probe": 0,
+    "stop_frame": "7b 00 00 00 00 00 00 00 00 7b 7d",
+    "rx_bytes_after_probe": 600,
+    "valid_frames_after_probe": 0,
+    "rx_nonzero_bytes": 0,
+    "status": "all_zero_stream_no_valid_telemetry"
+  }
+}

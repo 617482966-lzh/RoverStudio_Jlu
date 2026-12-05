@@ -1,0 +1,120 @@
+{
+  "inventory": {
+    "ports": [
+      {
+        "port": "COM8",
+        "description": "USB-Enhanced-SERIAL-C CH344 (COM8)",
+        "hwid": "USB VID:PID=1A86:55D5 SER=0123456789 LOCATION=1-5.1:x.4",
+        "vid": 6790,
+        "pid": 21973,
+        "serial_number": "0123456789"
+      },
+      {
+        "port": "COM3",
+        "description": "蓝牙链接上的标准串行 (COM3)",
+        "hwid": "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG&0000\\7&2F57E153&1&000000000000_00000000",
+        "vid": null,
+        "pid": null,
+        "serial_number": null
+      },
+      {
+        "port": "COM6",
+        "description": "USB-Enhanced-SERIAL-A CH344 (COM6)",
+        "hwid": "USB VID:PID=1A86:55D5 SER=0123456789 LOCATION=1-5.1:x.0",
+        "vid": 6790,
+        "pid": 21973,
+        "serial_number": "0123456789"
+      },
+      {
+        "port": "COM4",
+        "description": "蓝牙链接上的标准串行 (COM4)",
+        "hwid": "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_VID&0001027D_PID&410A\\7&2F57E153&1&D00DF7991609_C00000000",
+        "vid": null,
+        "pid": null,
+        "serial_number": null
+      },
+      {
+        "port": "COM7",
+        "description": "USB-Enhanced-SERIAL-D CH344 (COM7)",
+        "hwid": "USB VID:PID=1A86:55D5 SER=0123456789 LOCATION=1-5.1:x.6",
+        "vid": 6790,
+        "pid": 21973,
+        "serial_number": "0123456789"
+      },
+      {
+        "port": "COM5",
+        "description": "USB-Enhanced-SERIAL-B CH344 (COM5)",
+        "hwid": "USB VID:PID=1A86:55D5 SER=0123456789 LOCATION=1-5.1:x.2",
+        "vid": 6790,
+        "pid": 21973,
+        "serial_number": "0123456789"
+      },
+      {
+        "port": "COM9",
+        "description": "USB-Enhanced-SERIAL CH9102 (COM9)",
+        "hwid": "USB VID:PID=1A86:55D4 SER=5A37020565 LOCATION=1-5.3:x.2",
+        "vid": 6790,
+        "pid": 21972,
+        "serial_number": "5A37020565"
+      }
+    ],
+    "duplicate_com_names": [],
+    "interfaces": [
+      {
+        "description": "蓝牙链接上的标准串行 (COM3)",
+        "path": "\\\\?\\bthenum#{00001101-0000-1000-8000-00805f9b34fb}_localmfg&0000#7&2f57e153&1&000000000000_00000000#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "USB-Enhanced-SERIAL-A CH344 (COM6)",
+        "path": "\\\\?\\usb#vid_1a86&pid_55d5&mi_00#6&2fd485c6&1&0000#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "USB-Enhanced-SERIAL-B CH344 (COM5)",
+        "path": "\\\\?\\usb#vid_1a86&pid_55d5&mi_02#6&2fd485c6&1&0002#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "蓝牙链接上的标准串行 (COM4)",
+        "path": "\\\\?\\bthenum#{00001101-0000-1000-8000-00805f9b34fb}_vid&0001027d_pid&410a#7&2f57e153&1&d00df7991609_c00000000#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "USB-Enhanced-SERIAL-C CH344 (COM8)",
+        "path": "\\\\?\\usb#vid_1a86&pid_55d5&mi_04#6&2fd485c6&1&0004#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "USB-Enhanced-SERIAL-D CH344 (COM7)",
+        "path": "\\\\?\\usb#vid_1a86&pid_55d5&mi_06#6&2fd485c6&1&0006#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      },
+      {
+        "description": "USB-Enhanced-SERIAL CH9102 (COM9)",
+        "path": "\\\\?\\usb#vid_1a86&pid_55d4#5a37020565#{86e0d1e0-8089-11d0-9ce4-08003e301f73}"
+      }
+    ]
+  },
+  "measurement": {
+    "port": "COM9",
+    "baud": 115200,
+    "requested_vx_m_s": 0.01,
+    "requested_motion_seconds": 0.5,
+    "nominal_displacement_mm": 5,
+    "port_opened": false,
+    "motion_frames_written": 0,
+    "stop_frames_written": 0,
+    "tx_bytes": 0,
+    "rx_bytes": 0,
+    "rx_zero_bytes": 0,
+    "valid_frames": 0,
+    "last_frames": [],
+    "motion_verified": false,
+    "stop_verified": false,
+    "stop_errors": [],
+    "status": "error",
+    "forward_frame": "7b 00 00 00 0a 00 00 00 00 71 7d",
+    "stop_frame": "7b 00 00 00 00 00 00 00 00 7b 7d",
+    "error": "could not open port 'COM9': PermissionError(13, '拒绝访问。', None, 5)",
+    "execution_context": {
+      "is_app_container": true,
+      "integrity_level": "Low"
+    },
+    "rx_nonzero_bytes": 0
+  }
+}

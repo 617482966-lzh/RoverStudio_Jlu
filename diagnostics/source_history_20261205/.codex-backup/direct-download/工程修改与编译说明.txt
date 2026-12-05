@@ -1,0 +1,83 @@
+工程修改与编译说明（2026-12-04）
+
+CAN 车辆控制独立模块
+
+BALANCE/can_vehicle.c：电机报文打包、四轮 ID/目标/方向/减速比映射、速度和位置反馈解析。
+BALANCE/can_vehicle.h：公开接口和功能开关。
+HARDWARE/can.c：通用 CAN 硬件、FreeRTOS 收发队列、最新批次发送、超时/丢帧诊断。
+AutoRecharge/AutoRecharge.c：自动回充 CAN 协议。
+
+Balance_task 只调用 CAN_Vehicle_Update() 提交目标，不等待 CAN 硬件发送完成。
+USER/main.c 在启动调度前调用 CAN_Vehicle_Init() 注册反馈处理。
+CAN RX 中断只搬运数据；反馈解析和硬件发送由 can_task 执行。
+串口文件不再包含 CAN 电机发送入口、设备表或报文缓冲区。
+
+修改电机配置时，优先编辑 can_vehicle.c 顶部的 vehicle_motors 表：
+  0x401：目标 A，普通行驶方向 +，原地旋转方向 +，减速比 8。
+  0x402：目标 C，普通行驶方向 -，原地旋转方向 +，减速比 8。
+  0x403：目标 B，普通行驶方向 +，原地旋转方向 +，减速比 8。
+  0x404：目标 D，普通行驶方向 -，原地旋转方向 +，减速比 8。
+功能码、控制字和反馈 ID 也集中在该文件顶部。改变电机数量时，仍需与底盘运动学和接线一致。
+
+默认启用 CAN 车辆控制。禁用示例（保留接口头文件即可）：
+  .\.tools\cmake\bin\cmake.exe --preset debug -B build/no-can-vehicle -DENABLE_CAN_VEHICLE=OFF
+  .\.tools\cmake\bin\cmake.exe --build build/no-can-vehicle --parallel
+此时 can_vehicle.c 不参与编译；串口、遥控、通用 CAN 和回充模块仍参与编译。
+Keil 工程也已加入该源文件；Keil 可通过 CAN_VEHICLE_ENABLED=0 禁用模块。
+
+FreeRTOS 与切换问题修改
+
+原代码存在蓝牙参数和自检串口缓冲区无边界检查、AT 连续 '+' 越界、串口 3/5 共用接收缓冲区、多个中断/任务同时切换控制来源等问题。
+PS2 松键后 Zero_radius_Turn 原来会变成 255，串口接管又不复位，导致电机持续零速，表现类似死机。
+CAN 原代码存在邮箱状态移位错误、把“发送成功”当“邮箱空闲”、每周期重复注册设备及忙等待。
+
+现在四个串口各用独立队列，IRQ 只采样并清除接收错误。
+Control_InputProcess() 在控制任务内统一解析和切换来源；切换会清除旧速度、平滑状态和转向状态。
+PS2/航模使用边沿接管，持杆不持续抢占串口；旧时间戳的串口命令不能覆盖较新命令。
+串口/APP/遥控默认 500 ms 失联停车，可在 HARDWARE/usartx.h 调整宏。
+CAN 最新批次整体复制，50 ms 过期丢弃，硬件发送等待 10 ms 后中止并让出 CPU。
+主控制频率保持 50 Hz，编码器换算频率同步为 50 Hz；启动计时仍按 10 ms 单位计算，启动等待为 10 秒。
+创建队列/任务均检查结果，启用栈溢出和内存分配失败检测；调试器可查看 SystemFault、Can1Diagnostics 和 Control_UartErrorCount/DropCount。
+
+CMake 编译
+
+本机工具位于工程的 .tools 目录：Arm GNU 14.3.1、CMake 3.25、Ninja 1.10.2。
+工具不依赖 Keil，也不需要 Visual Studio 的 cl.exe 或 CMake Tools 工具包扫描。
+使用与现有 FreeRTOS V9.0.0 匹配的官方 GCC Cortex-M4F 移植文件。
+GCC 启动文件和链接脚本位于 cmake；当前使用 stm32f407ve.ld：FLASH 512 KB，RAM 128 KB，CCM 64 KB，与已选择的 VET6 和 SWD 检测结果一致。原 ZG 的 1 MB 脚本另行保留。
+保留原 GBK 源文件和 OLED 字符编码。源文件清单对应 USER/YuTu.uvprojx，未编译历史上未引用的另一套 control.c。
+
+推荐命令（在工程根目录）：
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Preset debug
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Preset release
+
+也可直接运行：
+  .\.tools\cmake\bin\cmake.exe --preset debug
+  .\.tools\cmake\bin\cmake.exe --build --preset debug --parallel
+
+产物位于 build/debug 或 build/release：firmware.elf、firmware.hex、firmware.bin、firmware.map。
+BIN 从 0x08000000 开始，HEX 自带地址。本次未执行烧录。
+已验证 Debug、Release 和 ENABLE_CAN_VEHICLE=OFF 三种构建均完成编译/链接。
+仍有原显示和 USB 库的指针符号、缩进、属性等编译警告；没有将警告全局屏蔽。
+
+VS Code
+
+.vscode/settings.json 已指定工程内 CMake，启用 presets，关闭 Visual Studio 开发环境推断。
+CMakePresets.json 明确指定 ARM GCC 和工程内 Ninja。
+遇到旧的“找不到 CMake/Ninja/cl.exe”日志时，执行 Developer: Reload Window，然后选择 CMake 的 debug 或 release 配置预设并构建。
+
+验证和实际限制
+
+以下命令编译并执行生产 C 函数的桌面回归，硬件寄存器/RTOS 队列由测试替身提供：
+  node scripts/test-input.mjs           （27 项）
+  node scripts/test-motor-packing.mjs   （8 项）
+  node scripts/test-can-packing.mjs     （11 项）
+  node scripts/test-can-runtime.mjs     （21 项）
+测试使用现有 Clang/lld，可用 CLANG、LLD 环境变量指定其它安装位置。
+这些测试和交叉编译不能代替上板测试。还需实车反复验证串口/PS2/航模切换、断线停车和 CAN 错误恢复。
+原 Balance_task 中 if(true) 绕过硬件使能/欠压判断的策略未擅自恢复，须根据实际硬件接线确认。
+SystemFault 停机会关闭本地 PWM；CAN 电机端的通信超时停车保护需要实机确认。
+
+原始修改前文件保存在 .codex-backup；拆分 CAN 模块前的版本另存 .codex-backup-before-can-split。
+
+下载与调试配置已更新，详见 下载与调试说明.txt。F5 使用 ST-Link 下载 ELF；Tasks: Run Task 可运行 Flash firmware 任务。

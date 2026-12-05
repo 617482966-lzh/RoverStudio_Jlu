@@ -1,0 +1,23 @@
+{
+  "source": "car\\HARDWARE\\usartx.c",
+  "backup": "diagnostics\\firmware_before_serial_fix\\usartx.c",
+  "before_sha256": "01d4caa47c459c7376c7f86eb85e296c13a792b7064e180e17c2e6bb8ef48495",
+  "after_sha256": "f14ed3a25cbe8c066a9d8d03a142c0c952189695a6f8ae25af2c547b50640503",
+  "modified_firmware_files": [
+    "car/HARDWARE/usartx.c"
+  ],
+  "offline_tests_passed": 21,
+  "validation_kind": "PC protocol tests; pycparser syntax and AST structural checks; differential helper AST execution",
+  "arm_build_performed": false,
+  "new_firmware_generated": false,
+  "flashed": false,
+  "build_blockers": [
+    "Keil/ARM compiler not found",
+    "Existing Keil targets STM32F407ZG (1 MB); reported board STM32F407VET6 needs configuration verification"
+  ],
+  "pc_protocol_tests": 9,
+  "firmware_syntax_structure_tests": 5,
+  "user_priority": "Simple communication test on original board firmware; no Keil installed",
+  "motion_script_tests": 7,
+  "hardware_motion_verified": false
+}

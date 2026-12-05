@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/car/.tools/
+/car/build/
+/car/.validation/
+/car/.codex-backup*/
+/diagnostics/firmware_legacy_*/OBJ/

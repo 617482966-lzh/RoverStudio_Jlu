@@ -1,0 +1,117 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build firmware (Debug)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/car/scripts/build.ps1",
+        "-Preset",
+        "debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/car"
+      },
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Build firmware (Release)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/car/scripts/build.ps1",
+        "-Preset",
+        "release"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/car"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "STM32: 仅下载并运行（不调试）",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/car/scripts/flash.ps1",
+        "-Preset",
+        "debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/car"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "detail": "Build HEX, program via STM32CubeProgrammer, verify and reset; no GDB session.",
+      "presentation": {
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "clear": true
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    },
+    {
+      "label": "Flash firmware (Release, verify and run)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/car/scripts/flash.ps1",
+        "-Preset",
+        "release"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/car"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Check ST-Link connection (no flash)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/car/scripts/flash.ps1",
+        "-CheckOnly"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/car"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

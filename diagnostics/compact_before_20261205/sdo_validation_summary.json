@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "canonical_project": "C:\\Users\\www61\\OneDrive\\JLU\\pycharm_code\\RoverStudio_Jlu",
+  "firmware": "car",
+  "control": "PDO, 50 Hz existing latest-batch control",
+  "monitor": "read-only SDO",
+  "object_count": 47,
+  "dynamic_objects": 12,
+  "dynamic_target_hz": 10,
+  "slow_objects": 35,
+  "slow_rotation_nominal_seconds": 3.5,
+  "serial_publish_target_hz": 10,
+  "uart_combined_packet_bytes": 408,
+  "uart_dma_ports": [
+    1,
+    3,
+    5
+  ],
+  "builds": {
+    "debug": "passed",
+    "release": "passed",
+    "can_vehicle_disabled": "passed"
+  },
+  "firmware_native_suites": 11,
+  "firmware_independent_checks": 301,
+  "additional_repeated_disabled_checks": 5,
+  "python_unittest_cases": 113,
+  "firmware_native_suite_counts": [
+    32,
+    6,
+    11,
+    58,
+    54,
+    26,
+    37,
+    8,
+    18,
+    23,
+    28
+  ],
+  "gui_preview": "diagnostics/sdo_monitor_preview.png",
+  "flashed": false,
+  "real_serial_opened": false,
+  "real_motor_measurements": false,
+  "artifacts": [
+    {
+      "path": "car/build/debug/firmware.hex",
+      "bytes": 255223,
+      "sha256": "6b05493fedebf5db437d782e9928234a585300aed05ecf166f294880d26b4785"
+    },
+    {
+      "path": "car/build/debug/firmware.elf",
+      "bytes": 1463056,
+      "sha256": "382f0f046700c264b63e028bb609f183ea80ee2863dde79f7304da76980050df"
+    },
+    {
+      "path": "car/build/release/firmware.hex",
+      "bytes": 257068,
+      "sha256": "871910178875e2eac9a5f4db8ef4c7f5299631916c2aaf16e6b57a545e8dc551"
+    },
+    {
+      "path": "car/build/release/firmware.elf",
+      "bytes": 152896,
+      "sha256": "6888716529d14b911bcd74fb29a92342277d583d28020a612299ac81eabf6d29"
+    },
+    {
+      "path": "car/BALANCE/can_sdo.c",
+      "bytes": 7349,
+      "sha256": "46b1e60b0c5af1e5b4693fdb33260bc34af09f5407a82d29f0723c7c267b60d4"
+    },
+    {
+      "path": "car/BALANCE/can_sdo_objects.def",
+      "bytes": 2505,
+      "sha256": "197bb766ae90e9769e70c808c8b1e6f1d34722fe29528b966840defa7b184375"
+    },
+    {
+      "path": "car/HARDWARE/can_telemetry.c",
+      "bytes": 7815,
+      "sha256": "eb6a180ff66b08972744a68beabf6b2f0d3c2c2c3b9a490ef435456024d61c42"
+    },
+    {
+      "path": "car/HARDWARE/uart_telemetry.c",
+      "bytes": 5895,
+      "sha256": "b9be0097a4468a8fe2521f7d11c0c497e2956937ba520f7f20929adb9d4b1e2e"
+    },
+    {
+      "path": "protocol/motor_sdo_objects.json",
+      "bytes": 10997,
+      "sha256": "dba39da817d95cb0af5486ab1624aaecdb21471a4a8f6bf11e163f02ecb4dd1c"
+    },
+    {
+      "path": "can_sdo_feedback.py",
+      "bytes": 11752,
+      "sha256": "4419ec36d8180dcdce21a81b2d1f338f6c3e53456bd410ec6ffc2d5ce49d28e4"
+    },
+    {
+      "path": "chassis_control.py",
+      "bytes": 8609,
+      "sha256": "2a9591d313f8204c6426b92c06817c8558a939b77f4e430e9a10c818a1113532"
+    },
+    {
+      "path": "chassis_control_gui.py",
+      "bytes": 23139,
+      "sha256": "35f09163f360362116d3d4d722b138f7fb61e00aa0545e193e2d65be9adef645"
+    }
+  ]
+}
