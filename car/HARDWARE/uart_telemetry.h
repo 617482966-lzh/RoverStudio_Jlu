@@ -9,6 +9,7 @@
 /* Port order: USART1, USART3, UART5. Read counters in task context. */
 typedef struct {
     u32 submitted, completed, errors, overwritten, rejected;
+    u32 last_error_flags;
 } UART_TelemetryCounters;
 
 extern volatile UART_TelemetryCounters UartTelemetryDiagnostics[UART_TELEMETRY_PORT_COUNT];

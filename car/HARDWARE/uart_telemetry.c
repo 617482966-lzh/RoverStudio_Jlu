@@ -43,11 +43,13 @@ static u8 uart_dma_configure(unsigned int port)
     hw->stream->CR &= ~DMA_SxCR_EN;
     if (hw->stream->CR & DMA_SxCR_EN) return 0;
     hw->stream->CR = UART_DMA_CONFIG;
-    hw->stream->FCR = DMA_SxFCR_FEIE;
+    /* FIFO mode, quarter-full threshold. Do not enable FIFO-error interrupts
+     * while using direct mode: the target was aborting every UART packet. */
+    hw->stream->FCR = DMA_SxFCR_DMDIS | DMA_SxFCR_FEIE;
     hw->stream->PAR = (u32)(uintptr_t)&hw->uart->DR;
     hw->stream->NDTR = 0;
     *hw->clear = UART_DMA_FLAGS;
-    hw->uart->CR3 |= USART_CR3_DMAT;
+    hw->uart->CR3 &= ~USART_CR3_DMAT;
     uart_dma_state[port].ready = 1;
     return 1;
 }
@@ -56,16 +58,18 @@ static void uart_dma_start(unsigned int port, u8 bank)
 {
     const UART_DMA_Hardware *hw = &uart_dma_hw[port];
     UART_DMA_State *state = &uart_dma_state[port];
+    hw->uart->CR3 &= ~USART_CR3_DMAT;
     *hw->clear = UART_DMA_FLAGS;
     state->active = bank;
     state->busy = 1;
     state->stopping = 0;
     hw->stream->M0AR = (u32)(uintptr_t)state->data[bank];
     hw->stream->NDTR = state->length[bank];
-    hw->uart->CR3 |= USART_CR3_DMAT;
     /* Publish the copied SRAM bytes before DMA can observe its new address. */
     __DMB();
     hw->stream->CR |= DMA_SxCR_EN;
+    /* Arm the stream before exposing a peripheral DMA request. */
+    hw->uart->CR3 |= USART_CR3_DMAT;
 }
 
 /* Called with DMA IRQ masked, either from its ISR or the producer critical
@@ -155,6 +159,7 @@ static void uart_dma_irq(unsigned int port)
     if (!state->busy || !(flags & (UART_DMA_TC | UART_DMA_ERRORS))) return;
     if (flags & UART_DMA_ERRORS) {
         ++UartTelemetryDiagnostics[port].errors;
+        UartTelemetryDiagnostics[port].last_error_flags = flags;
         hw->uart->CR3 &= ~USART_CR3_DMAT;
     } else {
         ++UartTelemetryDiagnostics[port].completed;

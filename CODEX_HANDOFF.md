@@ -2,6 +2,14 @@
 
 更新日期：2026-12-05（Asia/Shanghai）。本目录是唯一继续开发的工程根目录。
 
+## 最新整理：文件分类与自动归档
+
+本轮按用户要求分类移动66个文档/诊断文件。当前协议在`docs/protocols/`，GUI说明在`docs/guides/`，数据表在`docs/reference/`，历史文档在`docs/archive/`；文档入口为`docs/README.md`。运动/反馈证据在`diagnostics/runs/2026-12-05/motion/`和`feedback/`；历史诊断按serial/sdo/compact归档，预览图独立存放。
+
+新增`scripts/organize_files.py`，默认预览、`--apply`执行、`--verify`核验；根目录`organize_files.cmd`为一键执行入口。66项清单及前后SHA-256在`diagnostics/manifests/organization-20261205-150340-770463.json`。历史证据不改内容，旧路径通过清单映射；当前文档已同步引用。重复预览0项，清单66项核验通过；Python138项、SDO47对象一致性校验和Debug CMake增量构建均通过。本轮未修改运行代码或烧录固件；`pen/`独立工程、固件/工具链/构建路径保持。
+
+本轮按用户要求整理`docs/reference/当前可读数据清单.md`，列出整车反馈、每电机12项动态和35项慢速对象、界面显示范围、查询/发布周期及限制。仅核对代码并更新记录，未修改或烧录固件；运动和持续反馈恢复的实机结论保持上一轮记录。
+
 ## 当前需求与工作位置
 
 用户要求统一保存所有相关代码和此后会话记录，并改为“PDO 控制 + SDO 监控”，10 Hz 返回电流、实际速度、位置等尽可能多的电机信息。
@@ -14,17 +22,33 @@
 - 历史交接：`docs/archive/CODEX_HANDOFF_20261204.md`，其中 Desktop\Hao 路径、PDO 监控方案和当时测试计数只作历史参考。
 - 本轮及后续对话需求/结果按轮追加到 `docs/SESSION_LOG.md`；遵循根 `AGENTS.md`。
 
-## 最新任务：无损压缩回传（2026-12-05）
+## 最新结果：运动和持续反馈均已恢复（2026-12-05）
+
+用户报告运动时界面RX仅184字节、底盘/SDO均0帧。实板发现三路DMA submitted=5404、completed=0、errors=5404；SDO采集仍在运行，问题在UART DMA发送。已将DMA改为FIFO模式（quarter threshold），清除外设请求后装载/使能stream，再打开DMAT；新增last_error_flags保留硬件错误位。
+
+修复Debug版已实际下载校验。后续实读三路均submitted=completed=1059、errors=0、SystemFault=0；用户确认：“已经有持续反馈，电机数据能显示”。运动控制与E4格式保持。本轮13套固件脚本390项独立检查、Python138项及三种ARM构建通过。最新记录为`diagnostics/runs/2026-12-05/feedback/feedback_validation_summary.json`和feedback-*日志；DMA预览/模拟不替代本轮实板计数。
+
+## 上一阶段：车辆运动恢复
+
+用户报告上位机TX增长但车不动。已只读确认主控接管UART3、Move_X及四轮Target=0.01m/s，非零命令已到CAN邮箱；板内执行代码却为旧Desktop\Hao版本。
+
+本轮将RPDO3有效长度修正为7字节，修复latest批次反复重置游标导致末尾节点饥饿的问题，并把旧工作区构建/下载/调试入口重定向到canonical car。保留PDO控制、SDO只读监测和E4压缩。SDO上传兼容CS声明宽度对应的精简回复，拒绝不完整数据。
+
+**已备份整片512KiB Flash，实际下载并校验新Debug固件、复位运行。用户随后明确确认：“车辆已经能动了”。** 助手没有发送非零运动指令；实际运动由用户操作上位机并确认。通过SWD读到四节点12个动态对象均有有效值，状态字均0x0437、报警均0；读取时处于静止，不能把该快照说成测得非零速度。
+
+完整证据、构建/测试和烧录摘要见 `diagnostics/runs/2026-12-05/motion/motion_validation_summary.json`；原板完整备份为 `diagnostics/runs/2026-12-05/motion/motion-board-full-before-fix.bin`。当前验证为388项固件独立检查、138项Python测试及三种ARM构建通过。
+
+## 当前传输格式：无损压缩回传
 
 用户要求自行将电机数据压缩进上位机回传报文，并提供四轮“等待 SDO”的界面截图。已将重复的 E1/E2/E3 默认发送改为：原 24 字节底盘帧 + 一个 E4 无损压缩监测帧。
 
 E4 保留完整 E2 动态和 E3 对象详情，RLE8 压缩无收益时回退原始编码；不量化、不截断原始值，10Hz 与 PDO/SDO 分工不变。组合包最大 367 字节（原 408），常见测量内容可进一步缩短。上位机同步解压并复用原字段解码。
 
-本轮三种 ARM 构建、314 项固件独立检查和 138 项 Python 测试均通过。真实生产 C 编码向量（100字节E4，组合124字节）由Python完整还原为两份原始监测数据，样本比原408字节减少约69.6%。原始界面截图只能证明尚未显示监测数据，不能据此断言电机是否真实离线；GUI已补充具体诊断。
+压缩功能已通过C到Python黄金向量对拍（100字节E4，组合124字节），样本比原408字节减少约69.6%。原始界面截图只能证明尚未显示监测数据，不能据此断言电机是否真实离线；GUI已补充具体诊断。运动修复后的完整测试计数见下文。
 
 ## 当前已完成版本
 
-- PDO 运动控制和原 11 字节串口控制帧保留。
+- PDO运动控制和原11字节串口控制帧保留；RPDO3为控制字16位+模式8位+目标速度32位，DLC=7，本地缓冲末尾第8字节只作填充。
 - 四节点 SDO 只读请求通过 CAN 任务低优先级队列发送，按节点独立等待响应；不通过 SDO 改写电机配置或控制字。
 - 每电机 12 个动态对象以 10 Hz 为查询目标：位置、实际速度、电流、状态字、报警、电压、温度、PWM、输入状态、工作模式、目标速度、目标位置。
 - 另 35 个身份/配置对象每周期轮询一个，支持的情况下约 3.5 秒一轮，不把缓存重复发布说成静态对象也已完成 10 Hz 采样。
@@ -35,13 +59,13 @@ E4 保留完整 E2 动态和 E3 对象详情，RLE8 压缩无收益时回退原�
 
 ## 验证状态
 
-当前 Debug、Release、`ENABLE_CAN_VEHICLE=OFF` 三种 ARM 构建通过。11 个固件原生脚本共 314 项独立检查通过，SDO 关闭用例另重复 5 次；Python 全量 138 项通过。包括真实 SDO 引擎到 Balance、无损 E4、内外 CRC、RLE 边界/原始回退、DMA、跨语言对拍、E4到GUI的完整解码链路及原运动控制回归。
+当前Debug、Release、`ENABLE_CAN_VEHICLE=OFF`三种ARM构建通过。13个固件脚本共390项独立检查，Python138项通过。UART DMA回归增至30项，检查FIFO配置、先使能stream再开请求、真实错误位留存及双缓冲；CAN公平性22项、完整命令路径30项、SDO76项仍通过。
 
-Debug 占用 Flash 90788 B、RAM 58720 B；Release Flash 91444 B、RAM 58704 B。原 OLED/USB 等旧代码仍有警告，不是零警告构建。新固件仍面向 STM32F407VE 的 512 KiB Flash。
+Debug占用Flash 91092 B、RAM 58736 B；Release Flash 91860 B、RAM 58712 B。原OLED/USB等旧代码仍有警告，不是零警告构建。固件面向STM32F407VE的512KiB Flash。
 
-最新日志：`diagnostics/compact-build-debug.log`、`compact-build-release.log`、`compact-build-disabled.log`、`compact-all-regressions.log`。验证摘要为 `diagnostics/compact_validation_summary.json`；旧sdo摘要及压缩前文档归档保留。界面预览为 `diagnostics/sdo_compact_monitor_preview.png`，模拟样本未连接真实串口；跨语言向量存于 `protocol/fixtures/`。
+最新日志：`diagnostics/runs/2026-12-05/motion/motion-build-debug.log`、`motion-build-release.log`、`motion-build-disabled.log`、`motion-all-regressions.log`、`motion-flash.log`。实机SDO快照为`motion-sdo-live.json`，验证摘要为`motion_validation_summary.json`；之前的压缩/SDO摘要为历史记录。界面预览`sdo_compact_monitor_preview.png`仍是离线模拟样本，不能与本轮SWD实读混淆；跨语言向量存于`protocol/fixtures/`。
 
-尚未烧录本轮新固件，尚未实际测量 SDO 查询完成率、电机转速、电流或串口数据。现场需核对节点地址、真实回包、单位/方向及实际更新周期。
+本轮已实际下载、校验并运行，用户确认车辆能动；已读取四电机静止时的真实位置、电流、电压、温度和状态。准确采样完成率、速度/电流单位校准、持续负载和断线测试仍待进一步测量。
 
 ## 构建与下载
 
@@ -65,8 +89,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File car/scripts/build.ps1 -P
 - 数据封装：`car/HARDWARE/can_telemetry.c/.h`；DMA：`uart_telemetry.c/.h`，DMA2S7、DMA1S3、DMA1S7，Channel4，显式 IRQ6。串口发布 10 Hz，不再轮询 TXE 发送整个监测包。
 - 诊断：`CanSdoDiagnostics`、`UartTelemetryDiagnostics[3]`、`Can1Diagnostics`、`SystemFault`、`UsbPs2Diagnostics`。
 - 原回归 PS2/OLED 的 CAN IRQ 优先级 0 根因及修复保持；本次没有关闭 FreeRTOS assert，也没有撤销串口/遥控输入队列架构。
-- 下一步下载本目录新 HEX。若 GUI 有合法底盘帧却无监测，先核对固件版本；若已有监测节点却数据未就绪，再检查 CAN 节点/波特率/SDO 回包。实测采样率、单位和方向，验证断开节点时其他节点仍刷新。
+- 旧Desktop工作区的.vscode任务/调试配置也已指向新car，避免再次下载旧版本；旧源文件保留。后续继续从新根目录开发。若仍有状态异常，以新ELF符号和当前监测数据取证，不能使用旧版RAM地址。
 
 ## 后续 Codex 提示
 
-> 请读取 AGENTS.md、CODEX_HANDOFF.md、CAN_SDO反馈协议.md 和 docs/SESSION_LOG.md，继续在本项目 car/ 开发。控制PDO、监控SDO；12动态目标10Hz，35对象低频轮询；串口10Hz发24字节+E4无损压缩监测（最大组合367）。三种ARM构建、314项固件独立检查和138项Python测试通过，但未烧录。C到Python压缩黄金向量已对拍，GUI有具体等待诊断。请继续实机联调并记录；同步对象JSON、协议和会话记录，不改Desktop\Hao或旧归档。
+> 读取AGENTS.md、交接、SDO协议与SESSION_LOG，在car/继续开发。PDO控制DLC7，SDO监控，10Hz回传24+E4。已修复CAN调度和UART DMA配置/启动顺序，390项固件检查、138项Python、三种构建通过，已下载校验；用户确认车辆能动且持续反馈可显示。三路DMA实板完成1059包且错误0。后续进行单位/速率/持续负载校准并记录，不用旧版RAM符号地址。

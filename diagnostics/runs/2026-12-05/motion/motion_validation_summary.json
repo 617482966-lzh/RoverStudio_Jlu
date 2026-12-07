@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "version": "motion-restored-pdo7-fair-sdo-compact",
+  "canonical_project": "C:\\Users\\www61\\OneDrive\\JLU\\pycharm_code\\RoverStudio_Jlu",
+  "changes": [
+    "RPDO3 DLC7",
+    "round-robin latest batches without starvation",
+    "PDO priority over unsent diagnostic frame",
+    "valid short SDO replies by CS width",
+    "legacy workspace builds and downloads canonical car"
+  ],
+  "tests": {
+    "native_suites": 13,
+    "independent_checks": 388,
+    "counts": [
+      22,
+      32,
+      6,
+      11,
+      58,
+      76,
+      39,
+      37,
+      30,
+      8,
+      18,
+      23,
+      28
+    ],
+    "python_cases": 138,
+    "debug": "passed",
+    "release": "passed",
+    "can_vehicle_disabled": "passed"
+  },
+  "hardware": {
+    "stlink_serial": "54FF70064857855655410967",
+    "flash_backup_bytes": 524288,
+    "before_firmware": "legacy Desktop/Hao debug; only 8 non-code padding bytes differ",
+    "pre_fix_valid_uart3": true,
+    "pre_fix_move_x_m_s": 0.01,
+    "pre_fix_four_wheel_targets_m_s": [
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
+    "pre_fix_mailbox": {
+      "id": "0x404",
+      "dlc": 8,
+      "payload_hex": "0f0003f5ffffff00",
+      "velocity_rpm": -11
+    },
+    "new_debug_flashed": true,
+    "programmer_verify": "passed",
+    "post_reset_vector": "0x0800FAA9",
+    "system_fault_reason": 0,
+    "sdo_four_nodes_valid": true,
+    "sdo_idle_snapshot": "diagnostics/motion-sdo-live.json",
+    "actual_sdo_response_dlc_not_captured": true,
+    "nonzero_commands_sent_by_assistant": false,
+    "nonzero_velocity_measured_by_assistant": false,
+    "user_confirmed_vehicle_moves": true,
+    "user_confirmation": "Vehicle can move now",
+    "sampling_frequency_calibrated": false
+  },
+  "artifacts": [
+    {
+      "path": "car/build/debug/firmware.hex",
+      "bytes": 256213,
+      "sha256": "c65927ceb2966e040d33af883150c53414c308e4f0d2ec95e372221db890c8d7"
+    },
+    {
+      "path": "car/build/debug/firmware.bin",
+      "bytes": 91076,
+      "sha256": "4dc9469c578525dd45db14038db392aacf49588de234c105eea315308dd951b7"
+    },
+    {
+      "path": "car/build/debug/firmware.elf",
+      "bytes": 1466556,
+      "sha256": "0836c115a47a91718b728e0b8ec5495d33cd175dd05fc85a6a92ae2c8c18570e"
+    },
+    {
+      "path": "car/build/release/firmware.hex",
+      "bytes": 258328,
+      "sha256": "d29441d3302e6697c6f88bf17b92d5c105ff084af2132ac47eb1de366fe4e0d2"
+    },
+    {
+      "path": "car/HARDWARE/can.c",
+      "bytes": 14927,
+      "sha256": "680182fd12f9a2721f625f1049d8be35588a0e4a896a5a624455114264004bfc"
+    },
+    {
+      "path": "car/BALANCE/can_vehicle.c",
+      "bytes": 7281,
+      "sha256": "fd5b5b4d819cf7c753237c5049b46319d6dea420c2bbd54e77706bdacb4405a8"
+    },
+    {
+      "path": "car/BALANCE/can_sdo.c",
+      "bytes": 7727,
+      "sha256": "9965fa2b82ba34d7b196f4aed62d2328f1e9e6e6a213176e6596608170c48804"
+    },
+    {
+      "path": "car/scripts/test-can-fairness.mjs",
+      "bytes": 15567,
+      "sha256": "dc1d09de7b96f15488930319f92f28c8c32eafbf10bab7612b100b464258f241"
+    },
+    {
+      "path": "car/scripts/test-motion-command-path.mjs",
+      "bytes": 12927,
+      "sha256": "fa7d3d42ccd1df2fb0b80ed47d690a2f26304c5bae98cb7deddc6559bb961e9b"
+    },
+    {
+      "path": "CODEX_HANDOFF.md",
+      "bytes": 8516,
+      "sha256": "98c21063c0de080435d55a8e6fb852bbb68633c9c6b2b6a8451e06a370d030b1"
+    },
+    {
+      "path": "docs/SESSION_LOG.md",
+      "bytes": 7538,
+      "sha256": "f9526744b13d4e04ffdd7b7ac0f27c38847ac36f70b01ec9228234257169369e"
+    },
+    {
+      "path": "docs/conversations/2026-12-05.md",
+      "bytes": 3505,
+      "sha256": "c7438bf532583d07361787bdd33da42b2bab95030149c42e241ab5b44198ddac"
+    },
+    {
+      "path": "diagnostics/motion-board-full-before-fix.bin",
+      "bytes": 524288,
+      "sha256": "44b6c88c77a104948f4349cdbf51e0238b77a38ed1877c6383425f6d4e93bbcd"
+    },
+    {
+      "path": "diagnostics/motion-sdo-live.json",
+      "bytes": 8345,
+      "sha256": "b15df941625ede4d95ec4eb6709727e465784df820a48e11172331d2b24ed134"
+    },
+    {
+      "path": "diagnostics/legacy_workspace_redirect.json",
+      "bytes": 418,
+      "sha256": "7fece64ede295104e33ee7e281b02c581cd33967ab6a250f4317c3778d8c5302"
+    },
+    {
+      "path": "CAN_SDO反馈协议.md",
+      "bytes": 13066,
+      "sha256": "eda28e040fd5ab8325a3572435a26608cb4abf085be9c89246f8197047355c82"
+    }
+  ]
+}

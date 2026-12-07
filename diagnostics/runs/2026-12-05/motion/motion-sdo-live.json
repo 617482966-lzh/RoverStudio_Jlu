@@ -1,0 +1,410 @@
+[
+  {
+    "wheel": "A",
+    "node": 1,
+    "fields": {
+      "POSITION": {
+        "raw": 25895,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63253
+      },
+      "VELOCITY": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63254
+      },
+      "CURRENT": {
+        "raw": 8,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63255
+      },
+      "STATUS": {
+        "raw": 1079,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63256
+      },
+      "ALARM": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63257
+      },
+      "VOLTAGE": {
+        "raw": 7262,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63258
+      },
+      "TEMPERATURE": {
+        "raw": 28,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63259
+      },
+      "PWM": {
+        "raw": 81,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63260
+      },
+      "INPUTS": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63265
+      },
+      "MODE": {
+        "raw": 3,
+        "width": 1,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63266
+      },
+      "TARGET_VELOCITY": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63267
+      },
+      "TARGET_POSITION": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63268
+      }
+    }
+  },
+  {
+    "wheel": "B",
+    "node": 3,
+    "fields": {
+      "POSITION": {
+        "raw": 6836,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63272
+      },
+      "VELOCITY": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63273
+      },
+      "CURRENT": {
+        "raw": 8,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63274
+      },
+      "STATUS": {
+        "raw": 1079,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63275
+      },
+      "ALARM": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63276
+      },
+      "VOLTAGE": {
+        "raw": 7175,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63277
+      },
+      "TEMPERATURE": {
+        "raw": 29,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63278
+      },
+      "PWM": {
+        "raw": -1503,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63279
+      },
+      "INPUTS": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63280
+      },
+      "MODE": {
+        "raw": 3,
+        "width": 1,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63285
+      },
+      "TARGET_VELOCITY": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63286
+      },
+      "TARGET_POSITION": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63287
+      }
+    }
+  },
+  {
+    "wheel": "C",
+    "node": 2,
+    "fields": {
+      "POSITION": {
+        "raw": 21698,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63315
+      },
+      "VELOCITY": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63316
+      },
+      "CURRENT": {
+        "raw": 8,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63317
+      },
+      "STATUS": {
+        "raw": 1079,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63318
+      },
+      "ALARM": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63319
+      },
+      "VOLTAGE": {
+        "raw": 7300,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63320
+      },
+      "TEMPERATURE": {
+        "raw": 26,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63325
+      },
+      "PWM": {
+        "raw": 1476,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63326
+      },
+      "INPUTS": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63327
+      },
+      "MODE": {
+        "raw": 3,
+        "width": 1,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63328
+      },
+      "TARGET_VELOCITY": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63329
+      },
+      "TARGET_POSITION": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63330
+      }
+    }
+  },
+  {
+    "wheel": "D",
+    "node": 4,
+    "fields": {
+      "POSITION": {
+        "raw": 26628,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63335
+      },
+      "VELOCITY": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63336
+      },
+      "CURRENT": {
+        "raw": 8,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63337
+      },
+      "STATUS": {
+        "raw": 1079,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63338
+      },
+      "ALARM": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63339
+      },
+      "VOLTAGE": {
+        "raw": 7350,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63340
+      },
+      "TEMPERATURE": {
+        "raw": 26,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63345
+      },
+      "PWM": {
+        "raw": 1111,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63346
+      },
+      "INPUTS": {
+        "raw": 0,
+        "width": 2,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63347
+      },
+      "MODE": {
+        "raw": 3,
+        "width": 1,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63348
+      },
+      "TARGET_VELOCITY": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63349
+      },
+      "TARGET_POSITION": {
+        "raw": 0,
+        "width": 4,
+        "valid": 1,
+        "unsupported": 0,
+        "abort": "0x0",
+        "tick": 63350
+      }
+    }
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-05",
+  "manifest": "diagnostics/manifests/organization-20261205-150340-770463.json",
+  "moved_files": 66,
+  "manifest_integrity": "66 files verified",
+  "repeat_preview_pending": 0,
+  "local_documentation_links": 13,
+  "broken_links": 0,
+  "host_tests": {
+    "count": 138,
+    "result": "passed"
+  },
+  "sdo_catalog_check": "47 objects passed",
+  "cmake_debug": "configure passed; ninja no work to do",
+  "firmware_flashed": false,
+  "motion_commands_sent": false
+}

@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-05",
+  "version": "uart-fifo-stream-before-request",
+  "root_cause_evidence": "Every old DMA submission entered error handling; no completion on any UART",
+  "fix": [
+    "FIFO mode instead of direct mode with FIFO-error interrupt",
+    "stream enabled before UART DMAT",
+    "save hardware error flags"
+  ],
+  "before": [
+    {
+      "submitted": 5404,
+      "completed": 0,
+      "errors": 5404,
+      "overwritten": 0,
+      "rejected": 0
+    },
+    {
+      "submitted": 5404,
+      "completed": 0,
+      "errors": 5404,
+      "overwritten": 0,
+      "rejected": 0
+    },
+    {
+      "submitted": 5404,
+      "completed": 0,
+      "errors": 5404,
+      "overwritten": 0,
+      "rejected": 0
+    }
+  ],
+  "after": [
+    {
+      "submitted": 1059,
+      "completed": 1059,
+      "errors": 0,
+      "overwritten": 0,
+      "rejected": 0,
+      "last_error_flags": 0
+    },
+    {
+      "submitted": 1059,
+      "completed": 1059,
+      "errors": 0,
+      "overwritten": 0,
+      "rejected": 0,
+      "last_error_flags": 0
+    },
+    {
+      "submitted": 1059,
+      "completed": 1059,
+      "errors": 0,
+      "overwritten": 0,
+      "rejected": 0,
+      "last_error_flags": 0
+    }
+  ],
+  "system_fault_reason": 0,
+  "native_checks": 390,
+  "python_cases": 138,
+  "builds": [
+    "debug passed",
+    "release passed",
+    "CAN vehicle disabled passed"
+  ],
+  "flashed_and_verified": true,
+  "user_confirmed_continuous_feedback": true,
+  "user_confirmed_motor_values_display": true,
+  "motion_commands_sent_by_assistant": false,
+  "artifacts": [
+    {
+      "path": "car/HARDWARE/uart_telemetry.c",
+      "sha256": "22162ff668057811d9b5981c018d5bfe4f7ffa25c1e361ae0b8d24a23e6d3383"
+    },
+    {
+      "path": "car/HARDWARE/uart_telemetry.h",
+      "sha256": "da3f677ed4e62f154ca843cd60427fb7d0e26fd8fac4828c25d37a96537e9857"
+    },
+    {
+      "path": "car/scripts/test-uart-telemetry.mjs",
+      "sha256": "4be0ec4a4871eb6e6fe1eb767f35c656a8d95d486d2946cfbfe663f7aa7c7433"
+    },
+    {
+      "path": "car/build/debug/firmware.hex",
+      "sha256": "442f3a0b80d637e5fc64c7e35df144618da79c0ceb6c8b8a23958d50eae66e89"
+    },
+    {
+      "path": "car/build/debug/firmware.bin",
+      "sha256": "a3c446df610a2b46824e4ee08707436a106061a8a44719fa14a2245718e9dd7a"
+    },
+    {
+      "path": "car/build/release/firmware.hex",
+      "sha256": "845d17a4cc282923852aaa9a729966b7aa1bd487858b3890fce4900578c34d80"
+    },
+    {
+      "path": "CODEX_HANDOFF.md",
+      "sha256": "1b25509fc20eb07dee3dc4340cac57a4cc5cf6b48ad01d0b793df8029d3efe41"
+    },
+    {
+      "path": "docs/SESSION_LOG.md",
+      "sha256": "54146def9a840541ea377cf0b40c36301661063a5d557045b5575f172ee09674"
+    },
+    {
+      "path": "docs/conversations/2026-12-05.md",
+      "sha256": "5a7fcf2890d746dbc21de40e3c8f218e79ccb3b58aa5f0ba0d0560a6324aa42d"
+    }
+  ]
+}

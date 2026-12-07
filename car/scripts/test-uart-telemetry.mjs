@@ -15,7 +15,7 @@ const chip = new TextDecoder('gb18030').decode(fs.readFileSync(path.join(root, '
 const names = ['DMA_HISR_TCIF7', 'DMA_HISR_TEIF7', 'DMA_HISR_DMEIF7',
   'DMA_HISR_FEIF7', 'DMA_HISR_HTIF7', 'DMA_SxCR_PL_1', 'DMA_SxCR_MINC',
   'DMA_SxCR_DIR_0', 'DMA_SxCR_TCIE', 'DMA_SxCR_TEIE', 'DMA_SxCR_DMEIE',
-  'DMA_SxCR_EN', 'DMA_SxFCR_FEIE', 'USART_CR3_DMAT',
+  'DMA_SxCR_EN', 'DMA_SxFCR_FEIE', 'DMA_SxFCR_DMDIS', 'USART_CR3_DMAT',
   'RCC_AHB1ENR_DMA1EN', 'RCC_AHB1ENR_DMA2EN'];
 const definitions = names.map(name => {
   const line = chip.split(/\r?\n/).find(s => new RegExp(`^#define\\s+${name}\\s`).test(s));
@@ -61,13 +61,19 @@ static RCC_TypeDef rcc;
 #define DMA2 (&controllers[1])
 #define RCC (&rcc)
 static unsigned priorities[128], enabled[128], cleared[128], disabled[128];
-static unsigned critical_depth, critical_entries, barriers, exception;
+static unsigned critical_depth, critical_entries, barriers, exception, bad_requests;
 static void NVIC_SetPriority(IRQn_Type irq,unsigned p) { priorities[irq]=p; }
 static void NVIC_EnableIRQ(IRQn_Type irq) { enabled[irq]++; }
 static void NVIC_DisableIRQ(IRQn_Type irq) { disabled[irq]++; }
 static void NVIC_ClearPendingIRQ(IRQn_Type irq) { cleared[irq]++; }
 static unsigned __get_IPSR(void) { return exception; }
-static void __DMB(void) { ++barriers; }
+static void __DMB(void) {
+    unsigned p;
+    ++barriers;
+    for(p=0;p<3;++p)
+        if(streams[p].NDTR && !(streams[p].CR & DMA_SxCR_EN) &&
+           (uarts[p].CR3 & USART_CR3_DMAT)) ++bad_requests;
+}
 #define taskENTER_CRITICAL() (++critical_depth, ++critical_entries)
 #define taskEXIT_CRITICAL() (--critical_depth)
 void *memcpy(void *dst,const void *src,size_t n) {
@@ -117,7 +123,7 @@ int test(void) {
     ${check('uart_dma_hw[0].status==&DMA2->HISR && uart_dma_hw[1].status==&DMA1->LISR && uart_dma_hw[2].status==&DMA1->HISR', 'stream3 uses low status flags and stream7 uses high status flags')}
     {int ok=1;for(p=0;p<3;p++) {
         const UART_DMA_Hardware *hw=&uart_dma_hw[p];
-        if(hw->stream->CR!=UART_DMA_CONFIG || hw->stream->FCR!=DMA_SxFCR_FEIE || hw->stream->PAR!=(u32)(uintptr_t)&hw->uart->DR || !(hw->uart->CR3&USART_CR3_DMAT) || *hw->clear!=UART_DMA_FLAGS)ok=0;
+        if(hw->stream->CR!=UART_DMA_CONFIG || hw->stream->FCR!=(DMA_SxFCR_DMDIS|DMA_SxFCR_FEIE) || hw->stream->PAR!=(u32)(uintptr_t)&hw->uart->DR || (hw->uart->CR3&USART_CR3_DMAT) || *hw->clear!=UART_DMA_FLAGS)ok=0;
       }
       ${check('ok', 'channel4 byte-width memory-to-peripheral incrementing normal DMA is configured without starting a transfer')}
     }
@@ -131,6 +137,7 @@ int test(void) {
       }
       ${check('ok && barriers==3 && critical_depth==0', 'three independent SRAM copies start DMA concurrently and publish each buffer before EN')}
     }
+    ${check('bad_requests==0', 'peripheral requests stay disabled until each configured DMA stream is armed')}
     fill(a,512,0x99);
     ${check('same(uart_dma_state[0].data[0],saved,512) && same(uart_dma_state[1].data[0],saved,512) && same(uart_dma_state[2].data[0],saved,512)', 'caller storage can change immediately after acceptance without changing active DMA bytes')}
     UART_Telemetry_Init();
@@ -155,6 +162,7 @@ int test(void) {
     ${check('UartTelemetryDiagnostics[2].errors==1 && UartTelemetryDiagnostics[2].completed==0 && uart_dma_state[2].active==1 && streams[2].NDTR==1', 'error and completion together are counted once as an error, then recover')}
     irq(0,DMA_HISR_FEIF7);
     ${check('UartTelemetryDiagnostics[0].errors==1 && !uart_dma_state[0].busy && !(uarts[0].CR3&USART_CR3_DMAT)', 'FIFO error without pending data releases the active bank and pauses DMA requests')}
+    ${check('UartTelemetryDiagnostics[0].last_error_flags==DMA_HISR_FEIF7', 'hardware error flags are retained for live target diagnosis')}
     UART_Telemetry_Submit(b,512);
     ${check('uart_dma_state[0].busy && streams[0].NDTR==512 && (uarts[0].CR3&USART_CR3_DMAT) && same(uart_dma_state[0].data[1],b,512)', 'the next packet restarts a UART after a DMA error without reinitialization')}
     irq(0,DMA_HISR_HTIF7);

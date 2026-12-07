@@ -1,0 +1,535 @@
+{
+  "root": "C:\\Users\\www61\\OneDrive\\JLU\\pycharm_code\\RoverStudio_Jlu",
+  "date": "2026-12-05",
+  "status": "complete",
+  "moves": [
+    {
+      "source": "CAN_SDO反馈协议.md",
+      "destination": "docs/protocols/CAN_SDO反馈协议.md",
+      "bytes_before": 13414,
+      "sha256_before": "d71219c106b106ec517cf3014b77af451b620c91b7c87b27f98c765444930bd9",
+      "sha256_after": "9fe9c9ee63e4eb53ce737082d30bd1fb1262b13d44e5c4a8cba9a4398c93cef3",
+      "reference_text_updated": true
+    },
+    {
+      "source": "CHASSIS_GUI_README.md",
+      "destination": "docs/guides/CHASSIS_GUI_README.md",
+      "bytes_before": 1803,
+      "sha256_before": "0d5143a36613ff8e406a3c3844aae78f758f331dbcf3f72a84c365be4cb03092",
+      "sha256_after": "c832112abe755ff8042a4216f552038559a0b884a6150c057d220a83b4c3f761",
+      "reference_text_updated": true
+    },
+    {
+      "source": "当前可读数据清单.md",
+      "destination": "docs/reference/当前可读数据清单.md",
+      "bytes_before": 4234,
+      "sha256_before": "5772015e13d74a793b6a2ee11434352634ec0685885976498fb8d1be7e0f5dad",
+      "sha256_after": "5772015e13d74a793b6a2ee11434352634ec0685885976498fb8d1be7e0f5dad",
+      "reference_text_updated": false
+    },
+    {
+      "source": "CAN_PDO反馈协议.md",
+      "destination": "docs/archive/CAN_PDO反馈协议_根目录历史版.md",
+      "bytes_before": 8451,
+      "sha256_before": "0b444812da50ba560c5819d096d0964da3637fa10519fd65a50b5a27cb70cf3a",
+      "sha256_after": "0b444812da50ba560c5819d096d0964da3637fa10519fd65a50b5a27cb70cf3a",
+      "reference_text_updated": false
+    },
+    {
+      "source": "car/CAN_PDO反馈协议.md",
+      "destination": "docs/archive/CAN_PDO反馈协议_固件历史版.md",
+      "bytes_before": 8451,
+      "sha256_before": "0b444812da50ba560c5819d096d0964da3637fa10519fd65a50b5a27cb70cf3a",
+      "sha256_after": "0b444812da50ba560c5819d096d0964da3637fa10519fd65a50b5a27cb70cf3a",
+      "reference_text_updated": false
+    },
+    {
+      "source": "CHASSIS_INTERFACE_NOTES.md",
+      "destination": "docs/archive/CHASSIS_INTERFACE_NOTES_20261205.md",
+      "bytes_before": 17794,
+      "sha256_before": "3c8f512d285d6b62b4deab1ea23cba9e6e45184675ea052034be1337c68d3971",
+      "sha256_after": "3c8f512d285d6b62b4deab1ea23cba9e6e45184675ea052034be1337c68d3971",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/ch9102_com9_after_fix.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/ch9102_com9_after_fix.json",
+      "bytes_before": 4489,
+      "sha256_before": "4cc177f4c5368918421e3910cc5d4dd1f71858455e6297cda14534296f749d8c",
+      "sha256_after": "4cc177f4c5368918421e3910cc5d4dd1f71858455e6297cda14534296f749d8c",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/ch9102_initial.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/ch9102_initial.json",
+      "bytes_before": 3808,
+      "sha256_before": "d50182ff309c10146881fc0cc440b3cfd6a7b2768c5c861d2c4f3e76fafd5595",
+      "sha256_after": "d50182ff309c10146881fc0cc440b3cfd6a7b2768c5c861d2c4f3e76fafd5595",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/chassis_gui_preview.png",
+      "destination": "diagnostics/previews/2026-12-05/chassis_gui_preview.png",
+      "bytes_before": 63127,
+      "sha256_before": "d2f07fc0d1f02505579a0e615d077531185dc508385126fdf86a74f3b350ecfd",
+      "sha256_after": "d2f07fc0d1f02505579a0e615d077531185dc508385126fdf86a74f3b350ecfd",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/chassis_send_only_connection.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/chassis_send_only_connection.json",
+      "bytes_before": 373,
+      "sha256_before": "ca94be2967b91ef02c4220e40e31a1f6a4a12aa1b749ee0517f3c1638c570e98",
+      "sha256_after": "ca94be2967b91ef02c4220e40e31a1f6a4a12aa1b749ee0517f3c1638c570e98",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_20cm_direct_attempt.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_20cm_direct_attempt.json",
+      "bytes_before": 2516,
+      "sha256_before": "f918bf922cbddd6cf25e011612aafb1cfb59d95a7178f87ca9e2c54057e00af4",
+      "sha256_after": "f918bf922cbddd6cf25e011612aafb1cfb59d95a7178f87ca9e2c54057e00af4",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_access_context.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_access_context.json",
+      "bytes_before": 4256,
+      "sha256_before": "3442e4b7bd141b30f5c9d72a2737b94b294ecd7798739b009fc6f642495f2d26",
+      "sha256_after": "3442e4b7bd141b30f5c9d72a2737b94b294ecd7798739b009fc6f642495f2d26",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_after_serial_assistant_closed.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_after_serial_assistant_closed.json",
+      "bytes_before": 2516,
+      "sha256_before": "f918bf922cbddd6cf25e011612aafb1cfb59d95a7178f87ca9e2c54057e00af4",
+      "sha256_after": "f918bf922cbddd6cf25e011612aafb1cfb59d95a7178f87ca9e2c54057e00af4",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_direct_retry.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_direct_retry.json",
+      "bytes_before": 4256,
+      "sha256_before": "3442e4b7bd141b30f5c9d72a2737b94b294ecd7798739b009fc6f642495f2d26",
+      "sha256_after": "3442e4b7bd141b30f5c9d72a2737b94b294ecd7798739b009fc6f642495f2d26",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_local_test.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_local_test.json",
+      "bytes_before": 2636,
+      "sha256_before": "b8744897926c0e62c20c7acf13ae7c731852a00135e8eef9e6a4005c0ebb6a8c",
+      "sha256_after": "b8744897926c0e62c20c7acf13ae7c731852a00135e8eef9e6a4005c0ebb6a8c",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_low_speed_direct_attempt.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_low_speed_direct_attempt.json",
+      "bytes_before": 4316,
+      "sha256_before": "c90b0fa5373a870df0efd386cfbe78345d056a8526718d7c72ac60eed047f6d7",
+      "sha256_after": "c90b0fa5373a870df0efd386cfbe78345d056a8526718d7c72ac60eed047f6d7",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_low_speed_test.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_low_speed_test.json",
+      "bytes_before": 2405,
+      "sha256_before": "58b3f88d0145421615f4f11c9647bbfad03c7f0d0e96841d0399e37efd501134",
+      "sha256_after": "58b3f88d0145421615f4f11c9647bbfad03c7f0d0e96841d0399e37efd501134",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/com9_zero_probe_attempt.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/com9_zero_probe_attempt.json",
+      "bytes_before": 3919,
+      "sha256_before": "636dbd448dcde376f42aa2a43097a2f91884081f4b10acc59ef167ca17cc65ff",
+      "sha256_after": "636dbd448dcde376f42aa2a43097a2f91884081f4b10acc59ef167ca17cc65ff",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/compact-all-regressions.log",
+      "destination": "diagnostics/archive/2026-12-05/compact/compact-all-regressions.log",
+      "bytes_before": 45106,
+      "sha256_before": "ec63450f44a30812dbeb3e9cf67a50688b5bf2ae1dbb055f59b3748b0cf0a4a1",
+      "sha256_after": "ec63450f44a30812dbeb3e9cf67a50688b5bf2ae1dbb055f59b3748b0cf0a4a1",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/compact-build-debug.log",
+      "destination": "diagnostics/archive/2026-12-05/compact/compact-build-debug.log",
+      "bytes_before": 3784,
+      "sha256_before": "bcbdd4dd76573dc14eb663211f9d851842d63532a5ff9241e6dbdd22fba8ae77",
+      "sha256_after": "bcbdd4dd76573dc14eb663211f9d851842d63532a5ff9241e6dbdd22fba8ae77",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/compact-build-disabled.log",
+      "destination": "diagnostics/archive/2026-12-05/compact/compact-build-disabled.log",
+      "bytes_before": 1660,
+      "sha256_before": "b37a0b0554192d54466999cd1fc8455bf91e6c1ddd7b696c0ddb0927a010f1a5",
+      "sha256_after": "b37a0b0554192d54466999cd1fc8455bf91e6c1ddd7b696c0ddb0927a010f1a5",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/compact-build-release.log",
+      "destination": "diagnostics/archive/2026-12-05/compact/compact-build-release.log",
+      "bytes_before": 3796,
+      "sha256_before": "703307f9ad255d330351186523a9703b2a384cf2fcf0c9e0246e666e875d19a7",
+      "sha256_after": "703307f9ad255d330351186523a9703b2a384cf2fcf0c9e0246e666e875d19a7",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/compact_validation_summary.json",
+      "destination": "diagnostics/archive/2026-12-05/compact/compact_validation_summary.json",
+      "bytes_before": 3838,
+      "sha256_before": "caa11653b52f42b821a3a8ee57cb2c75b32488e3189463168c794094abf87dd4",
+      "sha256_after": "caa11653b52f42b821a3a8ee57cb2c75b32488e3189463168c794094abf87dd4",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-all-regressions.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-all-regressions.log",
+      "bytes_before": 45670,
+      "sha256_before": "f56c2b243dbec362ce28bc5482b1da14647020e764346b3e863bd1c33d5d06a1",
+      "sha256_after": "f56c2b243dbec362ce28bc5482b1da14647020e764346b3e863bd1c33d5d06a1",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-backup.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-backup.log",
+      "bytes_before": 1844,
+      "sha256_before": "d3f269a97d3aa04daa161565d820dc11aa17e43a992f1e70e0434e3ded31e4cd",
+      "sha256_after": "d3f269a97d3aa04daa161565d820dc11aa17e43a992f1e70e0434e3ded31e4cd",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-before-flash.bin",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-before-flash.bin",
+      "bytes_before": 91076,
+      "sha256_before": "c01b77847e3c1f299ebde9e536276a5318b3f971a7ff96e037f5198593422065",
+      "sha256_after": "c01b77847e3c1f299ebde9e536276a5318b3f971a7ff96e037f5198593422065",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-build-debug.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-build-debug.log",
+      "bytes_before": 3488,
+      "sha256_before": "d698dac9d3568bb1ff1353b207973ca51d3ad0d7019bcd867ba2e347785a4eba",
+      "sha256_after": "d698dac9d3568bb1ff1353b207973ca51d3ad0d7019bcd867ba2e347785a4eba",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-build-disabled.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-build-disabled.log",
+      "bytes_before": 1364,
+      "sha256_before": "e1ea6dcc21fdb8e93d3ea192cbf873269e1c929e62e8223da9cbd1dc90484da8",
+      "sha256_after": "e1ea6dcc21fdb8e93d3ea192cbf873269e1c929e62e8223da9cbd1dc90484da8",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-build-release.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-build-release.log",
+      "bytes_before": 3500,
+      "sha256_before": "9c3f316420996125367a5f55e7fb00d1e8d8572fe0c632271b78ac1a65567ad6",
+      "sha256_after": "9c3f316420996125367a5f55e7fb00d1e8d8572fe0c632271b78ac1a65567ad6",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-dma-after.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-dma-after.log",
+      "bytes_before": 2404,
+      "sha256_before": "62d43304bef83affbebe4b8dfb6806492229ed5f349fd414f3da73f1c460487a",
+      "sha256_after": "62d43304bef83affbebe4b8dfb6806492229ed5f349fd414f3da73f1c460487a",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-dma-before.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-dma-before.log",
+      "bytes_before": 4374,
+      "sha256_before": "e03b2a35c73c2f01c730b69e7f9258c290a84c2cc4d369a9a2d00e18d913faf4",
+      "sha256_after": "e03b2a35c73c2f01c730b69e7f9258c290a84c2cc4d369a9a2d00e18d913faf4",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-dma-confirmed.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-dma-confirmed.log",
+      "bytes_before": 2050,
+      "sha256_before": "426820b0e3890324e9b3c4b9da103fc77f28937acb66f44efabfa67ea881815c",
+      "sha256_after": "426820b0e3890324e9b3c4b9da103fc77f28937acb66f44efabfa67ea881815c",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback-flash.log",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback-flash.log",
+      "bytes_before": 2930,
+      "sha256_before": "b0b2f419ca36d4aefc70f93b81fb480679ac48e6e319f7af2225be394da27519",
+      "sha256_after": "b0b2f419ca36d4aefc70f93b81fb480679ac48e6e319f7af2225be394da27519",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/feedback_validation_summary.json",
+      "destination": "diagnostics/runs/2026-12-05/feedback/feedback_validation_summary.json",
+      "bytes_before": 2952,
+      "sha256_before": "968cf07b10a485babf08f43aa797b3fbb6a7a4f40ae48e9b2ea0fd8ed176c31a",
+      "sha256_after": "968cf07b10a485babf08f43aa797b3fbb6a7a4f40ae48e9b2ea0fd8ed176c31a",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/firmware_serial_fix.patch",
+      "destination": "diagnostics/archive/2026-12-05/serial/firmware_serial_fix.patch",
+      "bytes_before": 3560,
+      "sha256_before": "8dffb1fca43909e826fb69f4547aa4e37bfec083a261ca0cdd572ddf0602f60e",
+      "sha256_after": "8dffb1fca43909e826fb69f4547aa4e37bfec083a261ca0cdd572ddf0602f60e",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/firmware_serial_fix_validation.json",
+      "destination": "diagnostics/archive/2026-12-05/serial/firmware_serial_fix_validation.json",
+      "bytes_before": 1002,
+      "sha256_before": "8f037d2e31aef424084ae631a241cf6554a1d9715ecb6c7f7ae201345f37db13",
+      "sha256_after": "8f037d2e31aef424084ae631a241cf6554a1d9715ecb6c7f7ae201345f37db13",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/legacy_workspace_redirect.json",
+      "destination": "diagnostics/runs/2026-12-05/motion/legacy_workspace_redirect.json",
+      "bytes_before": 418,
+      "sha256_before": "7fece64ede295104e33ee7e281b02c581cd33967ab6a250f4317c3778d8c5302",
+      "sha256_after": "7fece64ede295104e33ee7e281b02c581cd33967ab6a250f4317c3778d8c5302",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-active-command.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-active-command.log",
+      "bytes_before": 3534,
+      "sha256_before": "157f8ecf86fcd641fe593d14f8520b1f5a098e7f6e00e84d77d7dac76478eaa5",
+      "sha256_after": "157f8ecf86fcd641fe593d14f8520b1f5a098e7f6e00e84d77d7dac76478eaa5",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-all-regressions.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-all-regressions.log",
+      "bytes_before": 45670,
+      "sha256_before": "3c8f2a645da4007ac585bfd041b0fb05b934ae5aee28c304ebdead9de9a29f67",
+      "sha256_after": "3c8f2a645da4007ac585bfd041b0fb05b934ae5aee28c304ebdead9de9a29f67",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-board-flash-read.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-board-flash-read.log",
+      "bytes_before": 1838,
+      "sha256_before": "f302a7d2156162ae0f0296565956397cf86b6038e0eb980f777401942f3830ab",
+      "sha256_after": "f302a7d2156162ae0f0296565956397cf86b6038e0eb980f777401942f3830ab",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-board-flash.bin",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-board-flash.bin",
+      "bytes_before": 90788,
+      "sha256_before": "47ac3dd3bfb4916489580bea14b2d3af6ea5fa542854eb2946a3499ac9dbd066",
+      "sha256_after": "47ac3dd3bfb4916489580bea14b2d3af6ea5fa542854eb2946a3499ac9dbd066",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-board-full-backup.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-board-full-backup.log",
+      "bytes_before": 1860,
+      "sha256_before": "8d00bed98d1d92ee16af938288d19ff83b4e661529d68d4c024e0dc74165cfb8",
+      "sha256_after": "8d00bed98d1d92ee16af938288d19ff83b4e661529d68d4c024e0dc74165cfb8",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-board-full-before-fix.bin",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-board-full-before-fix.bin",
+      "bytes_before": 524288,
+      "sha256_before": "44b6c88c77a104948f4349cdbf51e0238b77a38ed1877c6383425f6d4e93bbcd",
+      "sha256_after": "44b6c88c77a104948f4349cdbf51e0238b77a38ed1877c6383425f6d4e93bbcd",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-board-old-symbols.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-board-old-symbols.log",
+      "bytes_before": 5732,
+      "sha256_before": "ff2b49a1fd5cadfc4ba7ef7ada4d9d0100bb390289dfdb832ad1a7b076ddf001",
+      "sha256_after": "ff2b49a1fd5cadfc4ba7ef7ada4d9d0100bb390289dfdb832ad1a7b076ddf001",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-board-state.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-board-state.log",
+      "bytes_before": 6658,
+      "sha256_before": "c1c9004be2dfdee3a9a5a05bd926c9e439bad5ab78d4ba2ae9aceaa0a25dc481",
+      "sha256_after": "c1c9004be2dfdee3a9a5a05bd926c9e439bad5ab78d4ba2ae9aceaa0a25dc481",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-build-debug.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-build-debug.log",
+      "bytes_before": 2536,
+      "sha256_before": "debad7067312e2c4d79e26e32eab8649f079feda3070508534ac28e47a1df1a3",
+      "sha256_after": "debad7067312e2c4d79e26e32eab8649f079feda3070508534ac28e47a1df1a3",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-build-disabled.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-build-disabled.log",
+      "bytes_before": 1052,
+      "sha256_before": "b8d997582698941b3e1a64099f801ef2ae3029ab5872ab93f5ee44a235ae3149",
+      "sha256_after": "b8d997582698941b3e1a64099f801ef2ae3029ab5872ab93f5ee44a235ae3149",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-build-release.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-build-release.log",
+      "bytes_before": 2548,
+      "sha256_before": "62453176adbf368adad69d436eb7224531118bd88f907c4516ee2dca0f5fd890",
+      "sha256_after": "62453176adbf368adad69d436eb7224531118bd88f907c4516ee2dca0f5fd890",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-flash.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-flash.log",
+      "bytes_before": 2930,
+      "sha256_before": "a691428e39d01d8817e1e091da61a55bd5fd51b9a0949121ad279e857ba0ceca",
+      "sha256_after": "a691428e39d01d8817e1e091da61a55bd5fd51b9a0949121ad279e857ba0ceca",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-postflash-state.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-postflash-state.log",
+      "bytes_before": 2596,
+      "sha256_before": "07bc3612b44bd5b1bb7257e2472fc6632c6eeaa629e9d591d1c0a86308394006",
+      "sha256_after": "07bc3612b44bd5b1bb7257e2472fc6632c6eeaa629e9d591d1c0a86308394006",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-sdo-live-read.log",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-sdo-live-read.log",
+      "bytes_before": 3922,
+      "sha256_before": "6b3b0da211846287292748ffb82017a6307a6e7be2bbe8fdcd59cc29f1402471",
+      "sha256_after": "6b3b0da211846287292748ffb82017a6307a6e7be2bbe8fdcd59cc29f1402471",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-sdo-live.bin",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-sdo-live.bin",
+      "bytes_before": 3872,
+      "sha256_before": "e916d4d293dff44239cae23b340301059611e4b05e4a19d894d25a0864e8b074",
+      "sha256_after": "e916d4d293dff44239cae23b340301059611e4b05e4a19d894d25a0864e8b074",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion-sdo-live.json",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion-sdo-live.json",
+      "bytes_before": 8345,
+      "sha256_before": "b15df941625ede4d95ec4eb6709727e465784df820a48e11172331d2b24ed134",
+      "sha256_after": "b15df941625ede4d95ec4eb6709727e465784df820a48e11172331d2b24ed134",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/motion_validation_summary.json",
+      "destination": "diagnostics/runs/2026-12-05/motion/motion_validation_summary.json",
+      "bytes_before": 4581,
+      "sha256_before": "344871570e18ec9552b00df11c5576ea84680934264fb44bd0dedb93f0fcb259",
+      "sha256_after": "344871570e18ec9552b00df11c5576ea84680934264fb44bd0dedb93f0fcb259",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/rover_gui_theme_disabled.png",
+      "destination": "diagnostics/previews/2026-12-05/rover_gui_theme_disabled.png",
+      "bytes_before": 65255,
+      "sha256_before": "fb0faa2355bff8e0d5a5c008bd94ae56ab384b8d21dcf074e1d925da2992ebdb",
+      "sha256_after": "fb0faa2355bff8e0d5a5c008bd94ae56ab384b8d21dcf074e1d925da2992ebdb",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/rover_gui_theme_native_spin.png",
+      "destination": "diagnostics/previews/2026-12-05/rover_gui_theme_native_spin.png",
+      "bytes_before": 65843,
+      "sha256_before": "05b5269c3a60bb69c1581ee1f2a76df7615db40eee7601166c8495922cf9d35e",
+      "sha256_after": "05b5269c3a60bb69c1581ee1f2a76df7615db40eee7601166c8495922cf9d35e",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/rover_gui_theme_popup.png",
+      "destination": "diagnostics/previews/2026-12-05/rover_gui_theme_popup.png",
+      "bytes_before": 3527,
+      "sha256_before": "36d87f85d9690cc0fa5558055fd025983b12cb5597dbfe7f64f52e99f07d8089",
+      "sha256_after": "36d87f85d9690cc0fa5558055fd025983b12cb5597dbfe7f64f52e99f07d8089",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/rover_gui_theme_ready.png",
+      "destination": "diagnostics/previews/2026-12-05/rover_gui_theme_ready.png",
+      "bytes_before": 65093,
+      "sha256_before": "93f4bc526424e4f01afede89b119eaaf59e1b3e1d90fff60a805dd47326dc2a1",
+      "sha256_after": "93f4bc526424e4f01afede89b119eaaf59e1b3e1d90fff60a805dd47326dc2a1",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo-all-regressions.log",
+      "destination": "diagnostics/archive/2026-12-05/sdo/sdo-all-regressions.log",
+      "bytes_before": 37182,
+      "sha256_before": "0d7e355348112b53002f598e1e35c6b5752d0065be2fb4eaf15bf3cd0f7ae4b9",
+      "sha256_after": "0d7e355348112b53002f598e1e35c6b5752d0065be2fb4eaf15bf3cd0f7ae4b9",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo-build-debug.log",
+      "destination": "diagnostics/archive/2026-12-05/sdo/sdo-build-debug.log",
+      "bytes_before": 3414,
+      "sha256_before": "cbccdae50f216d475cacc1b31ae2eb05a7a661f1ba7044b1eae5c3e53d67f9d6",
+      "sha256_after": "cbccdae50f216d475cacc1b31ae2eb05a7a661f1ba7044b1eae5c3e53d67f9d6",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo-build-disabled.log",
+      "destination": "diagnostics/archive/2026-12-05/sdo/sdo-build-disabled.log",
+      "bytes_before": 421396,
+      "sha256_before": "da775d4d712e00a008a22a9471a02ab3715c4c6f49b367a1cadb8a3673c8156e",
+      "sha256_after": "da775d4d712e00a008a22a9471a02ab3715c4c6f49b367a1cadb8a3673c8156e",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo-build-release.log",
+      "destination": "diagnostics/archive/2026-12-05/sdo/sdo-build-release.log",
+      "bytes_before": 333924,
+      "sha256_before": "14d7c3849fc38f25318090e756c74531582106c48626fd58d28514b3d7a80ba9",
+      "sha256_after": "14d7c3849fc38f25318090e756c74531582106c48626fd58d28514b3d7a80ba9",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo-python-tests.log",
+      "destination": "diagnostics/archive/2026-12-05/sdo/sdo-python-tests.log",
+      "bytes_before": 34608,
+      "sha256_before": "98cccacaef8dc9f7454709461991d463abb957a775fbcb4755e71ec849c0b865",
+      "sha256_after": "98cccacaef8dc9f7454709461991d463abb957a775fbcb4755e71ec849c0b865",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo_compact_monitor_preview.png",
+      "destination": "diagnostics/previews/2026-12-05/sdo_compact_monitor_preview.png",
+      "bytes_before": 103208,
+      "sha256_before": "9bd6ae2ce0bd0e743076382559c194869fc8f07a4371d6c20cdd6a31ea931571",
+      "sha256_after": "9bd6ae2ce0bd0e743076382559c194869fc8f07a4371d6c20cdd6a31ea931571",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo_monitor_preview.png",
+      "destination": "diagnostics/previews/2026-12-05/sdo_monitor_preview.png",
+      "bytes_before": 102454,
+      "sha256_before": "63a5e017798539116db505edbed6e68a60fa1249c00dcee9b2c04a26c3be41d8",
+      "sha256_after": "63a5e017798539116db505edbed6e68a60fa1249c00dcee9b2c04a26c3be41d8",
+      "reference_text_updated": false
+    },
+    {
+      "source": "diagnostics/sdo_validation_summary.json",
+      "destination": "diagnostics/archive/2026-12-05/sdo/sdo_validation_summary.json",
+      "bytes_before": 3104,
+      "sha256_before": "45cd8a8bbf9e49b0a9943a658c3b7141e7e67539c3a76d5e93df6f62fef5ccb2",
+      "sha256_after": "45cd8a8bbf9e49b0a9943a658c3b7141e7e67539c3a76d5e93df6f62fef5ccb2",
+      "reference_text_updated": false
+    }
+  ]
+}

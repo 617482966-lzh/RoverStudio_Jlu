@@ -14,3 +14,4 @@
 - 根目录与 `car/.vscode` 的下载任务支持只下载并运行；调试与编译、软件回归、实际烧录和实机观察须分别记录。
 - 回归入口：`powershell.exe -NoProfile -ExecutionPolicy Bypass -File car/scripts/run-regressions.ps1 -IncludeHost`。原生 C 回归需要本机 Clang/LLD，可通过环境变量 CLANG/LLD 指定；当前使用 MATLAB 自带工具。Python common 环境须有 PySide6、pyserial 和 pycparser。
 - 持续保存本项目后续任务摘要和结果；不要承诺能自动导出未提供的完整聊天记录。不要将密钥、临时验证码或其他无关敏感信息写入工作记录。
+- 文件分类见`docs/README.md`及`docs/guides/目录与归档说明.md`。当前协议在`docs/protocols/`，数据清单在`docs/reference/`，GUI说明在`docs/guides/`；历史材料在`docs/archive/`。新日志可先输出到diagnostics根目录，再通过`scripts/organize_files.py --apply`按规则归档；未知文件和源码不自动搬动。历史JSON/日志保持原内容，旧路径可由`diagnostics/manifests/`的source/destination对应查找。
