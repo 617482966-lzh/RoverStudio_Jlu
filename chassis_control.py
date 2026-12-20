@@ -4,6 +4,16 @@ import copy
 import threading
 import time
 
+from can_sdo_feedback import (
+    DEFAULT_AXLE_SPACING_M,
+    DEFAULT_GEAR_RATIO,
+    DEFAULT_WHEEL_DIAMETER_M,
+    DEFAULT_WHEEL_SPACING_M,
+    FOUR_WHEEL_DRIVE_POLARITY,
+    compute_sdo_chassis_velocity,
+    resolve_chassis_velocity,
+    validate_chassis_geometry,
+)
 from chassis_diagnostic import TelemetryParser, encode_command
 
 
@@ -21,7 +31,25 @@ class ControlSession:
     A stop revokes motion before scheduling a bounded burst of zero frames.
     """
 
-    def __init__(self, clock=time.monotonic):
+    def __init__(
+        self,
+        clock=time.monotonic,
+        *,
+        wheel_diameter_m: float = DEFAULT_WHEEL_DIAMETER_M,
+        gear_ratio: float = DEFAULT_GEAR_RATIO,
+        wheel_spacing_m: float = DEFAULT_WHEEL_SPACING_M,
+        axle_spacing_m: float = DEFAULT_AXLE_SPACING_M,
+        use_sdo_velocity: bool = True,
+    ):
+        (
+            self.wheel_diameter_m,
+            self.gear_ratio,
+            self.wheel_spacing_m,
+            self.axle_spacing_m,
+        ) = validate_chassis_geometry(
+            wheel_diameter_m, gear_ratio, wheel_spacing_m, axle_spacing_m
+        )
+        self.use_sdo_velocity = bool(use_sdo_velocity)
         self.clock = clock
         self.lock = threading.RLock()
         self.enabled = False
@@ -77,6 +105,36 @@ class ControlSession:
             self.pending_stop = 0
             self.next_tx = now
             self.reason = '运动指令发送中；实际动作请现场确认'
+            return True
+
+    def update_target(self, vx, wz, duration=None):
+        """Update target velocity smoothly without extending the original deadline."""
+        if not all(math.isfinite(v) for v in (vx, wz)):
+            raise ValueError('参数必须是有限数值。')
+        if max(abs(vx), abs(wz)) > MAX_SPEED:
+            raise ValueError('速度上限为 0.1。')
+        encode_command(vx, wz)
+        with self.lock:
+            if not self.enabled or self.closing:
+                return False
+            now = self.clock()
+            was_moving = self.target != (0.0, 0.0)
+            self._expire(now)
+            if was_moving and self.target == (0.0, 0.0):
+                # Do not revive an expired command while still held.
+                return False
+            if (vx, wz) == (0.0, 0.0):
+                if was_moving:
+                    self.stop('方向盘回中，已请求停止')
+                return False
+            if self.target == (0.0, 0.0):
+                if duration is None:
+                    return False
+                return self.start(vx, wz, duration)
+            self.target = (vx, wz)
+            self.lease = now + LEASE_SECONDS
+            self.pending_stop = 0
+            self.reason = '方向盘驾驶中；实际动作请现场确认'
             return True
 
     def heartbeat(self):
@@ -184,6 +242,16 @@ class ControlSession:
     def snapshot(self):
         with self.lock:
             now = self.clock()
+            monitoring = self._monitoring_snapshot(now)
+            chassis_velocity = resolve_chassis_velocity(
+                self.telemetry,
+                monitoring,
+                wheel_diameter_m=self.wheel_diameter_m,
+                gear_ratio=self.gear_ratio,
+                wheel_spacing_m=self.wheel_spacing_m,
+                axle_spacing_m=self.axle_spacing_m,
+                use_sdo_velocity=self.use_sdo_velocity,
+            )
             return dict(
                 enabled=self.enabled, closing=self.closing,
                 moving=self.target != (0.0, 0.0), reason=self.reason,
@@ -196,7 +264,8 @@ class ControlSession:
                 valid_age=None if self.last_valid_time is None else now - self.last_valid_time,
                 sdo_frames=self.sdo_frames,
                 sdo_age=None if self.last_sdo_time is None else now - self.last_sdo_time,
-                motor_monitoring=self._monitoring_snapshot(now),
+                motor_monitoring=monitoring,
+                chassis_velocity=chassis_velocity,
             )
 
     def best_effort_stop(self, link, sleep=time.sleep):

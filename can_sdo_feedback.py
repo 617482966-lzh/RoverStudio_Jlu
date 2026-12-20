@@ -11,6 +11,7 @@ atomically skips the original 24-byte and E1 packets.
 from __future__ import annotations
 
 import json
+import math
 import re
 import struct
 from pathlib import Path
@@ -22,6 +23,19 @@ DYNAMIC_COUNT = 12
 OBJECT_COUNT = 47
 COMPACT_RAW_SIZE = DYNAMIC_FRAME_SIZE + OBJECT_FRAME_SIZE
 COMPACT_MAX_FRAME_SIZE = COMPACT_RAW_SIZE + 11
+
+# Four-wheel kinematic defaults matching flashed STM32 firmware
+# (car/BALANCE/robot_select_init.h + can_vehicle.c + usartx.c).
+DEFAULT_WHEEL_DIAMETER_M = 0.15
+DEFAULT_GEAR_RATIO = 8.0
+DEFAULT_WHEEL_SPACING_M = 0.42
+DEFAULT_AXLE_SPACING_M = 0.45
+FOUR_WHEEL_DRIVE_POLARITY: dict[str, float] = {
+    "A": 1.0,
+    "B": 1.0,
+    "C": -1.0,
+    "D": -1.0,
+}
 
 
 def crc16_ccitt(data: bytes | bytearray | memoryview) -> int:
@@ -357,3 +371,220 @@ class SdoFeedbackParser:
                                 continue
             del self._buffer[0]
         return results
+
+
+def validate_chassis_geometry(
+    wheel_diameter_m: float = DEFAULT_WHEEL_DIAMETER_M,
+    gear_ratio: float = DEFAULT_GEAR_RATIO,
+    wheel_spacing_m: float = DEFAULT_WHEEL_SPACING_M,
+    axle_spacing_m: float = DEFAULT_AXLE_SPACING_M,
+) -> tuple[float, float, float, float]:
+    """Validate and coerce four-wheel chassis geometry constants."""
+    wheel_d = float(wheel_diameter_m)
+    ratio = float(gear_ratio)
+    w_sp = float(wheel_spacing_m)
+    a_sp = float(axle_spacing_m)
+    if not (math.isfinite(wheel_d) and wheel_d > 0.0):
+        raise ValueError(f"wheel_diameter_m must be positive and finite, got {wheel_diameter_m}")
+    if not (math.isfinite(ratio) and ratio > 0.0):
+        raise ValueError(f"gear_ratio must be positive and finite, got {gear_ratio}")
+    if not (math.isfinite(w_sp) and math.isfinite(a_sp) and (w_sp + a_sp) > 0.0):
+        raise ValueError(
+            f"wheel_spacing_m + axle_spacing_m must be positive and finite, got {wheel_spacing_m}, {axle_spacing_m}"
+        )
+    return wheel_d, ratio, w_sp, a_sp
+
+
+def _extract_fresh_wheel_speeds(
+    motor_monitoring: dict[str, Any] | list[dict[str, Any]] | tuple[dict[str, Any], ...] | None,
+    *,
+    wheel_diameter_m: float = DEFAULT_WHEEL_DIAMETER_M,
+    gear_ratio: float = DEFAULT_GEAR_RATIO,
+    wheel_spacing_m: float = DEFAULT_WHEEL_SPACING_M,
+    axle_spacing_m: float = DEFAULT_AXLE_SPACING_M,
+) -> tuple[dict[str, float], tuple[str, ...], tuple[str, ...], float, float]:
+    """Extract fresh wheel linear speeds (m/s) along with fresh/stale wheel names."""
+    wheel_d, ratio, w_sp, a_sp = validate_chassis_geometry(
+        wheel_diameter_m, gear_ratio, wheel_spacing_m, axle_spacing_m
+    )
+    if isinstance(motor_monitoring, dict):
+        rows_by_name = motor_monitoring
+    elif isinstance(motor_monitoring, (list, tuple)):
+        rows_by_name = {
+            row["name"]: row
+            for row in motor_monitoring
+            if isinstance(row, dict) and "name" in row
+        }
+    else:
+        return {}, (), (), w_sp, a_sp
+
+    wheel_circumference_m = math.pi * wheel_d
+    wheel_speeds: dict[str, float] = {}
+    has_any_sdo_data = False
+    for name, polarity in FOUR_WHEEL_DRIVE_POLARITY.items():
+        row = rows_by_name.get(name)
+        if not isinstance(row, dict):
+            continue
+        if row.get("node_id") is not None:
+            has_any_sdo_data = True
+        fields = row.get("fields")
+        if not isinstance(fields, dict):
+            continue
+        vel = fields.get("VELOCITY")
+        if not isinstance(vel, dict):
+            continue
+        has_any_sdo_data = True
+        raw_val = vel.get("value")
+        if (
+            (not bool(vel.get("valid")))
+            or (not bool(vel.get("fresh")))
+            or bool(vel.get("unsupported"))
+            or raw_val is None
+            or isinstance(raw_val, bool)
+        ):
+            continue
+        try:
+            vel_rpm = float(raw_val)
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(vel_rpm):
+            continue
+        wheel_speeds[name] = (vel_rpm / ratio / 60.0) * wheel_circumference_m * polarity
+
+    if has_any_sdo_data:
+        fresh_wheels = tuple(n for n in FOUR_WHEEL_DRIVE_POLARITY if n in wheel_speeds)
+        stale_wheels = tuple(n for n in FOUR_WHEEL_DRIVE_POLARITY if n not in wheel_speeds)
+    else:
+        fresh_wheels = ()
+        stale_wheels = ()
+    return wheel_speeds, fresh_wheels, stale_wheels, w_sp, a_sp
+
+
+def _synthesize_chassis_velocity(
+    wheel_speeds: dict[str, float],
+    w_sp: float,
+    a_sp: float,
+    *,
+    allow_partial_balanced: bool = False,
+) -> tuple[float, float] | None:
+    if len(wheel_speeds) == 4:
+        v_left = (wheel_speeds["A"] + wheel_speeds["B"]) / 2.0
+        v_right = (wheel_speeds["C"] + wheel_speeds["D"]) / 2.0
+    elif allow_partial_balanced:
+        left = [wheel_speeds[n] for n in ("A", "B") if n in wheel_speeds]
+        right = [wheel_speeds[n] for n in ("C", "D") if n in wheel_speeds]
+        if not left or not right:
+            return None
+        v_left = sum(left) / len(left)
+        v_right = sum(right) / len(right)
+    else:
+        return None
+
+    vx_sdo = (v_left + v_right) / 2.0
+    wz_sdo = (v_right - v_left) / (a_sp + w_sp)
+    if (not math.isfinite(vx_sdo)) or (not math.isfinite(wz_sdo)) or abs(vx_sdo) > 2.0:
+        return None
+    return vx_sdo, wz_sdo
+
+
+def compute_sdo_chassis_velocity(
+    motor_monitoring: dict[str, Any] | list[dict[str, Any]] | tuple[dict[str, Any], ...] | None,
+    *,
+    wheel_diameter_m: float = DEFAULT_WHEEL_DIAMETER_M,
+    gear_ratio: float = DEFAULT_GEAR_RATIO,
+    wheel_spacing_m: float = DEFAULT_WHEEL_SPACING_M,
+    axle_spacing_m: float = DEFAULT_AXLE_SPACING_M,
+    allow_partial_balanced: bool = False,
+) -> tuple[float, float] | None:
+    """Compute high-resolution (vx_m_s, wz_rad_s) from SDO VELOCITY (0.1 rpm)."""
+    wheel_speeds, _, _, w_sp, a_sp = _extract_fresh_wheel_speeds(
+        motor_monitoring,
+        wheel_diameter_m=wheel_diameter_m,
+        gear_ratio=gear_ratio,
+        wheel_spacing_m=wheel_spacing_m,
+        axle_spacing_m=axle_spacing_m,
+    )
+    return _synthesize_chassis_velocity(
+        wheel_speeds, w_sp, a_sp, allow_partial_balanced=allow_partial_balanced
+    )
+
+
+def resolve_chassis_velocity(
+    telemetry: dict[str, Any] | None,
+    motor_monitoring: dict[str, Any] | list[dict[str, Any]] | tuple[dict[str, Any], ...] | None,
+    *,
+    wheel_diameter_m: float = DEFAULT_WHEEL_DIAMETER_M,
+    gear_ratio: float = DEFAULT_GEAR_RATIO,
+    wheel_spacing_m: float = DEFAULT_WHEEL_SPACING_M,
+    axle_spacing_m: float = DEFAULT_AXLE_SPACING_M,
+    use_sdo_velocity: bool = True,
+    allow_partial_sdo: bool = True,
+) -> dict[str, Any] | None:
+    """Resolve chassis velocity: 4-wheel SDO -> balanced partial SDO (if 24B zeroed) -> 24B fallback."""
+    legacy_vx: float | None = None
+    legacy_wz: float | None = None
+    if isinstance(telemetry, dict) and ("vx_m_s" in telemetry) and ("wz_rad_s" in telemetry):
+        try:
+            vx_cand = float(telemetry["vx_m_s"])
+            wz_cand = float(telemetry["wz_rad_s"])
+            if math.isfinite(vx_cand) and math.isfinite(wz_cand):
+                legacy_vx = vx_cand
+                legacy_wz = wz_cand
+        except (TypeError, ValueError):
+            legacy_vx = None
+            legacy_wz = None
+
+    wheel_speeds, fresh_wheels, stale_wheels, w_sp, a_sp = _extract_fresh_wheel_speeds(
+        motor_monitoring,
+        wheel_diameter_m=wheel_diameter_m,
+        gear_ratio=gear_ratio,
+        wheel_spacing_m=wheel_spacing_m,
+        axle_spacing_m=axle_spacing_m,
+    )
+
+    if use_sdo_velocity:
+        sdo_vel = _synthesize_chassis_velocity(
+            wheel_speeds, w_sp, a_sp, allow_partial_balanced=False
+        )
+        if sdo_vel is not None and not (
+            legacy_vx is not None and abs(legacy_vx) >= 0.002 and (sdo_vel[0] * legacy_vx) < 0.0
+        ):
+            return {
+                "vx_m_s": sdo_vel[0],
+                "wz_rad_s": sdo_vel[1],
+                "source": "sdo_velocity",
+                "legacy_vx_m_s": legacy_vx,
+                "legacy_wz_rad_s": legacy_wz,
+                "fresh_wheels": fresh_wheels,
+                "stale_wheels": stale_wheels,
+            }
+
+        legacy_zeroed = (legacy_vx is None) or (
+            abs(legacy_vx) < 1e-6 and (legacy_wz is None or abs(legacy_wz) < 1e-6)
+        )
+        if allow_partial_sdo and legacy_zeroed:
+            partial_vel = _synthesize_chassis_velocity(
+                wheel_speeds, w_sp, a_sp, allow_partial_balanced=True
+            )
+            if partial_vel is not None:
+                return {
+                    "vx_m_s": partial_vel[0],
+                    "wz_rad_s": partial_vel[1],
+                    "source": "sdo_velocity_partial",
+                    "legacy_vx_m_s": legacy_vx,
+                    "legacy_wz_rad_s": legacy_wz,
+                    "fresh_wheels": fresh_wheels,
+                    "stale_wheels": stale_wheels,
+                }
+
+    if legacy_vx is not None and legacy_wz is not None:
+        return {
+            "vx_m_s": legacy_vx,
+            "wz_rad_s": legacy_wz,
+            "source": "legacy_vx_mm_s",
+            "legacy_vx_m_s": legacy_vx,
+            "legacy_wz_rad_s": legacy_wz,
+            "fresh_wheels": fresh_wheels,
+            "stale_wheels": stale_wheels,
+        }
+    return None

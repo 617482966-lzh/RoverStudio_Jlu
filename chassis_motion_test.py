@@ -39,8 +39,8 @@ def run_motion_test(port, stop_only=False, distance_m=DEFAULT_DISTANCE):
         'nominal_displacement_mm': 0 if stop_only else distance_m * 1000,
         'max_motion_frames': 0 if stop_only else max_frames,
         'port_opened': False, 'motion_frames_written': 0, 'stop_frames_written': 0,
-        'tx_bytes': 0, 'rx_bytes': 0, 'rx_zero_bytes': 0, 'valid_frames': 0,
-        'last_frames': [], 'motion_verified': False, 'stop_verified': False,
+        'tx_bytes': 0, 'rx_bytes': 0, 'rx_zero_bytes': 0, 'valid_frames': 0, 'sdo_frames': 0,
+        'last_frames': [], 'last_chassis_velocity': None, 'motion_verified': False, 'stop_verified': False,
         'stop_errors': [], 'status': 'not_started',
         'forward_frame': encode_command(SPEED).hex(' '),
         'stop_frame': encode_command().hex(' '),
@@ -59,9 +59,7 @@ def run_motion_test(port, stop_only=False, distance_m=DEFAULT_DISTANCE):
             chunk = link.read(min(waiting, 4096))
             result['rx_bytes'] += len(chunk)
             result['rx_zero_bytes'] += chunk.count(0)
-            frames = parser.feed(chunk)
-            result['valid_frames'] += len(frames)
-            result['last_frames'] = (result['last_frames'] + frames)[-3:]
+            parser.record_chunk(chunk, result)
 
     def write(frame, counter):
         written = link.write(frame)

@@ -1,0 +1,117 @@
+schema_version: calib_mount_a_yaml_v1
+distance_source_mode: measured_per_station
+board_name: GP290 12*9-20
+pattern_size:
+- 11
+- 8
+square_size_mm: 20.0
+ref_corner:
+  row: 0
+  col: 7
+ref_offset_y_mm: 0.0
+board_thickness_mm: 0.0
+s_ground_mm: 120.0
+T_C2V:
+- - 0.002918537818956223
+  - -0.9910862739155966
+  - 0.13318963845997225
+  - 69.99758579602093
+- - -0.9999697533623839
+  - -0.0038526766947459905
+  - -0.0067564223268558555
+  - 37.38631211431229
+- - 0.007209334045000096
+  - -0.1331658910471618
+  - -0.9910675410708613
+  - 526.5026475495154
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+R_C2V:
+- - 0.002918537818956223
+  - -0.9910862739155966
+  - 0.13318963845997225
+- - -0.9999697533623839
+  - -0.0038526766947459905
+  - -0.0067564223268558555
+- - 0.007209334045000096
+  - -0.1331658910471618
+  - -0.9910675410708613
+t_C2V_mm:
+- 69.99758579602093
+- 37.38631211431229
+- 526.5026475495154
+odom_slip_scale: 0.27219655859720193
+odom_slip_scale_source: odom_vs_optical_regression
+optical_scale_vs_measured: 1.037154653257224
+scale_consistency_warning: false
+d1_ruler_mm: null
+d1_effective_mm: 100.0
+so3_check:
+  det: 0.9999999999999999
+  ortho_err: 4.011726499509292e-16
+mount_euler_deg:
+  pitch_down_deg: 82.33615078587677
+  yaw_deg: -2.904001726540249
+  roll_deg: -3.0988533594645697
+plane_rms_mm: 0.871941364672753
+max_yaw_drift_deg: 0.1408807849001903
+yaw_drift_warning: false
+residual_rms_3d_mm: 2.843385868325172
+residual_max_3d_mm: 5.614230023692866
+max_outlier:
+  station_idx: 4
+  row: 0
+  col: 8
+  err_3d_mm: 5.614230023692866
+per_station_summary:
+- station_idx: 1
+  reverse_odom_mm: -88.58894452156025
+  measured_reverse_mm: 100.0
+  measured_lateral_mm: 0.0
+  effective_x_mm: 100.0
+  effective_y_mm: 0.0
+  valid_corners: 88
+  rms_3d_mm: 1.6729938122707595
+  max_3d_mm: 3.047094820612982
+  row0_3d_dist_mm: 200.48743724264844
+  col0_3d_dist_mm: 140.06952158480303
+  geometry_valid: true
+- station_idx: 2
+  reverse_odom_mm: -0.0
+  measured_reverse_mm: 150.0
+  measured_lateral_mm: 0.0
+  effective_x_mm: 150.0
+  effective_y_mm: 0.0
+  valid_corners: 88
+  rms_3d_mm: 1.8008878536154191
+  max_3d_mm: 2.7640500508494346
+  row0_3d_dist_mm: 200.2129928913873
+  col0_3d_dist_mm: 140.06110663388804
+  geometry_valid: true
+- station_idx: 3
+  reverse_odom_mm: -42.509993918409016
+  measured_reverse_mm: 200.0
+  measured_lateral_mm: 0.0
+  effective_x_mm: 200.0
+  effective_y_mm: 0.0
+  valid_corners: 88
+  rms_3d_mm: 2.616615745204376
+  max_3d_mm: 3.6473168194484775
+  row0_3d_dist_mm: 200.0840973052715
+  col0_3d_dist_mm: 139.9999638950751
+  geometry_valid: true
+- station_idx: 4
+  reverse_odom_mm: -97.43568615879705
+  measured_reverse_mm: 250.0
+  measured_lateral_mm: 0.0
+  effective_x_mm: 250.0
+  effective_y_mm: 0.0
+  valid_corners: 88
+  rms_3d_mm: 4.41028224374789
+  max_3d_mm: 5.614230023692866
+  row0_3d_dist_mm: 199.7656071126884
+  col0_3d_dist_mm: 138.8265046081987
+  geometry_valid: true
+timestamp_iso: '2026-12-19T08:17:52.280881+00:00'

@@ -17,7 +17,9 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QAbstractItemView, QHeaderView,
 )
 
-from chassis_control import ControlSession
+from chassis_control import ControlSession, resolve_chassis_velocity
+from fusion_control.port_selector import choose_chassis_port, rank_and_format_ports
+from fusion_control.steering_wheel import SteeringWheelWidget
 
 
 def light_palette():
@@ -118,6 +120,7 @@ class ControlWindow(QMainWindow):
         self.active_button = None
         self.close_pending = False
         self.worker_error = ''
+        self._steering_hold_expired = False
         self.setWindowTitle('RoverStudio · 车辆简单控制')
         self.resize(1040, 850)
         self.setMinimumWidth(960)
@@ -186,7 +189,7 @@ class ControlWindow(QMainWindow):
         self.connection_status.setWordWrap(True)
         layout.addWidget(self.connection_status)
 
-        control = QGroupBox('2  按住方向按钮运动 · 松开即发送停止')
+        control = QGroupBox('2  左侧拖拽方向盘 / 右侧按住十字方向键运动 · 松开即发送停止')
         grid = QGridLayout(control)
         self.speed = self.spin(0.001, 0.1, 0.01, 0.001, ' m/s', 3)
         self.turn = self.spin(0.001, 0.1, 0.05, 0.001, ' rad/s', 3)
@@ -198,35 +201,61 @@ class ControlWindow(QMainWindow):
             box.addWidget(QLabel(name))
             box.addWidget(widget)
             grid.addLayout(box, 0, col)
+
+        split_row = QHBoxLayout()
+        split_row.setSpacing(12)
+
+        self.steering_wheel = SteeringWheelWidget(self)
+        self.steering_wheel.set_theme(False)
+        self.steering_wheel.setMinimumWidth(230)
+        self.steering_wheel.set_limits(self.speed.value(), self.turn.value())
+        self.speed.valueChanged.connect(self._sync_steering_limits)
+        self.turn.valueChanged.connect(self._sync_steering_limits)
+        self.steering_wheel.steering_started.connect(self._on_steering_started)
+        self.steering_wheel.steering_changed.connect(self._on_steering_changed)
+        self.steering_wheel.steering_released.connect(self.stop_motion)
+        split_row.addWidget(self.steering_wheel, 3)
+
+        cross_grid = QGridLayout()
+        cross_grid.setSpacing(6)
         self.buttons = []
-        for label, x, z, r, c in (('↑  前进', 1, 0, 2, 1),
-                                  ('左旋', 0, 1, 3, 0),
-                                  ('右旋', 0, -1, 3, 2),
-                                  ('↓  后退', -1, 0, 4, 1)):
+        for label, x, z, r, c in (('↑  前进', 1, 0, 0, 1),
+                                  ('↶  左旋', 0, 1, 1, 0),
+                                  ('↷  右旋', 0, -1, 1, 2),
+                                  ('↓  后退', -1, 0, 2, 1)):
             button = QPushButton(label)
             button.setProperty('role', 'direction')
             button.setMinimumHeight(42)
             button.pressed.connect(lambda b=button, vx=x, wz=z: self.start_motion(b, vx, wz))
             button.released.connect(self.release_motion)
-            grid.addWidget(button, r, c)
+            cross_grid.addWidget(button, r, c)
             self.buttons.append(button)
-        self.stop_button = QPushButton('停止  /  空格 / Esc', objectName='stop')
+        self.stop_button = QPushButton('停止', objectName='stop')
+        self.stop_button.setToolTip('立即停止（快捷键：空格 / Esc）')
         self.stop_button.setMinimumHeight(42)
         self.stop_button.clicked.connect(lambda: self.stop_motion('已请求停止；请观察实车确认'))
-        grid.addWidget(self.stop_button, 3, 1)
+        cross_grid.addWidget(self.stop_button, 1, 1)
+        for col in range(3):
+            cross_grid.setColumnStretch(col, 1)
+        split_row.addLayout(cross_grid, 2)
+        grid.addLayout(split_row, 1, 0, 1, 3)
+
         self.motion_status = QLabel('请先连接底盘串口')
         self.motion_status.setWordWrap(True)
-        grid.addWidget(self.motion_status, 5, 0, 1, 3)
+        grid.addWidget(self.motion_status, 2, 0, 1, 3)
         layout.addWidget(control)
 
         transmission = QGroupBox('3  指令发送与被动接收')
         transmission_layout = QVBoxLayout(transmission)
         self.counters = QLabel('TX 0 帧 / 0 B')
+        self.feedback_status = QLabel('实测车速：--')
+        self.feedback_status.setWordWrap(True)
         self.tx_hex = QLabel('TX  —')
         self.tx_hex.setWordWrap(True)
         self.tx_hex.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.tx_hex.setStyleSheet('font-family: Consolas; font-size: 12px;')
         transmission_layout.addWidget(self.counters)
+        transmission_layout.addWidget(self.feedback_status)
         transmission_layout.addWidget(self.tx_hex)
         layout.addWidget(transmission)
 
@@ -292,16 +321,18 @@ class ControlWindow(QMainWindow):
         previous = self.port.currentData()
         self.port.clear()
         try:
-            ports = sorted(comports(), key=lambda p: p.device)
-            for device in ports:
-                self.port.addItem(f'{device.device} · {device.description}', device.device)
-            index = self.port.findData(previous)
-            if index < 0:
-                index = next((i for i, p in enumerate(ports)
-                              if (p.vid, p.pid) == (0x1A86, 0x55D4)), -1)
+            raw_ports = list(comports())
+            ranked = rank_and_format_ports(raw_ports)
+            for dev, label, _rec in ranked:
+                self.port.addItem(label, dev)
+            preferred = choose_chassis_port(raw_ports)
+            target = preferred if (preferred and self.port.findData(preferred) >= 0) else previous
+            index = self.port.findData(target) if target else -1
+            if index < 0 and ranked:
+                index = 0
             if index >= 0:
                 self.port.setCurrentIndex(index)
-            if not ports:
+            if not raw_ports:
                 self.port.addItem('未发现串口，请连接 USB 转串口后刷新', None)
         except Exception as exc:
             self.append_log(f'串口枚举失败：{exc}')
@@ -310,6 +341,7 @@ class ControlWindow(QMainWindow):
         self.stop_button.setEnabled(connected)
         for button in self.buttons:
             button.setEnabled(connected)
+        self.steering_wheel.setEnabled(connected)
         self.port.setEnabled(self.worker is None)
         self.refresh.setEnabled(self.worker is None)
 
@@ -330,6 +362,8 @@ class ControlWindow(QMainWindow):
             return
         self.worker_error = ''
         self.counters.setText('TX 0 帧 / 0 B')
+        self.feedback_status.setText('实测车速：--')
+        self.feedback_status.setToolTip('')
         self.tx_hex.setText('TX  —')
         self.worker = SerialWorker(port, self)
         self.worker.opened.connect(self.on_opened)
@@ -351,6 +385,27 @@ class ControlWindow(QMainWindow):
         self.set_controls(True)
         self.append_log('串口已打开，可直接试控；同一连接被动接收 SDO 监测。')
 
+    def _sync_steering_limits(self):
+        self.steering_wheel.set_limits(self.speed.value(), self.turn.value())
+
+    def _on_steering_started(self, vx, wz):
+        if self.worker is None:
+            return
+        self._steering_hold_expired = False
+        if (vx, wz) == (0.0, 0.0):
+            return
+        if self.worker.session.start(vx, wz, self.duration.value()):
+            self.append_log(f'方向盘启动 · Vx={vx:+.3f}, Wz={wz:+.3f}, 最长 {self.duration.value():g} 秒')
+
+    def _on_steering_changed(self, vx, wz):
+        if self.worker is None or self._steering_hold_expired:
+            return
+        ok = self.worker.session.update_target(vx, wz, duration=self.duration.value())
+        if not ok and (vx, wz) != (0.0, 0.0):
+            self._steering_hold_expired = True
+            self.steering_wheel.reset_center(emit_release=False)
+            self.append_log('方向盘单次时间已到，已自动回中停止')
+
     def start_motion(self, button, x, z):
         if self.worker is None:
             return
@@ -365,6 +420,8 @@ class ControlWindow(QMainWindow):
 
     def stop_motion(self, reason):
         self.active_button = None
+        self._steering_hold_expired = False
+        self.steering_wheel.reset_center(emit_release=False)
         if self.worker:
             self.worker.session.stop(reason)
             self.append_log(reason)
@@ -376,14 +433,24 @@ class ControlWindow(QMainWindow):
                 self.worker.session.heartbeat()
             else:
                 self.stop_motion('按压已结束或窗口失焦，已请求停止')
+        if self.steering_wheel.is_dragging and self.worker is not None:
+            if self.isActiveWindow() and QApplication.mouseButtons() & Qt.MouseButton.LeftButton:
+                self.worker.session.heartbeat()
+            else:
+                self.steering_wheel.reset_center(emit_release=True, reason='方向盘失焦或按压结束，已请求停止')
 
     def eventFilter(self, watched, event):
         kind = event.type()
         if kind in (QEvent.Type.ApplicationDeactivate, QEvent.Type.WindowDeactivate):
             if self.active_button is not None:
                 self.stop_motion('窗口失焦，已请求停止')
-        elif kind == QEvent.Type.MouseButtonRelease and self.active_button is not None:
-            self.stop_motion('按钮已松开，已请求停止')
+            if self.steering_wheel.is_dragging:
+                self.steering_wheel.reset_center(emit_release=True, reason='窗口失焦，方向盘已回中停止')
+        elif kind == QEvent.Type.MouseButtonRelease:
+            if self.active_button is not None:
+                self.stop_motion('按钮已松开，已请求停止')
+            if self.steering_wheel.is_dragging:
+                self.steering_wheel.reset_center(emit_release=True, reason='方向盘已松开，已请求停止')
         elif kind == QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Escape):
             if self.worker is not None:
                 self.stop_motion('快捷键停止；请观察实车确认')
@@ -392,6 +459,7 @@ class ControlWindow(QMainWindow):
 
     def on_update(self, state):
         vx, wz = state['target']
+        self.steering_wheel.show_command_pose(vx, wz)
         text = state['reason']
         if state['moving']:
             text += f'  Vx={vx:+.3f} m/s  Wz={wz:+.3f} rad/s  剩余 {state["remaining"]:.1f} s'
@@ -399,6 +467,43 @@ class ControlWindow(QMainWindow):
         self.counters.setText(f'TX {state["tx_frames"]} 帧 / {state["tx_bytes"]} B'
                               f'   RX {state["rx_bytes"]} B / 底盘 {state["valid_frames"]} 帧'
                               f' / SDO {state.get("sdo_frames", 0)} 帧')
+        vel_info = state.get('chassis_velocity')
+        if vel_info is None and (state.get('telemetry') is not None or state.get('motor_monitoring')):
+            vel_info = resolve_chassis_velocity(state.get('telemetry'), state.get('motor_monitoring'))
+        if vel_info is not None:
+            fb_vx = float(vel_info['vx_m_s'])
+            fb_wz = float(vel_info['wz_rad_s'])
+            src_kind = str(vel_info.get('source') or '')
+            stale_w = [str(w) for w in (vel_info.get('stale_wheels') or ()) if str(w)]
+            miss_txt = ''.join(stale_w)
+            if src_kind in ('sdo_velocity', 'sdo_velocity_partial'):
+                tag = (
+                    'SDO 0.1rpm · D=0.15m'
+                    if src_kind == 'sdo_velocity'
+                    else f'SDO 余轮降级(缺{miss_txt}轮) · D=0.15m'
+                )
+                self.feedback_status.setText(
+                    f'实测车速：Vx={fb_vx:+.4f} m/s ({fb_vx * 1000.0:+.2f} mm/s)  '
+                    f'Wz={fb_wz:+.4f} rad/s  [{tag}]'
+                )
+                telem = state.get('telemetry')
+                if telem is not None:
+                    self.feedback_status.setToolTip(
+                        f'24B 标准帧原始回传: Vx={telem["vx_m_s"]:+.3f} m/s, Wz={telem["wz_rad_s"]:+.3f} rad/s'
+                    )
+                else:
+                    self.feedback_status.setToolTip('')
+            else:
+                self.feedback_status.setText(
+                    f'实测车速：Vx={fb_vx:+.3f} m/s ({fb_vx * 1000.0:+.1f} mm/s)  '
+                    f'Wz={fb_wz:+.3f} rad/s  [24B 1mm/s]'
+                )
+                self.feedback_status.setToolTip(
+                    f'SDO 缺{miss_txt}轮，已回退 24B 标准帧' if stale_w else ''
+                )
+        else:
+            self.feedback_status.setText('实测车速：--')
+            self.feedback_status.setToolTip('')
         self.tx_hex.setText('TX  ' + (state['last_tx'] or '—'))
         self._update_motor_monitoring(state.get('motor_monitoring', {}))
         sdo_age = state.get('sdo_age')
@@ -486,6 +591,8 @@ class ControlWindow(QMainWindow):
         self.worker = None
         self.active_button = None
         self.set_controls(False)
+        self.feedback_status.setText('实测车速：--')
+        self.feedback_status.setToolTip('')
         self.connect_button.setEnabled(True)
         self.connect_button.setText('连接')
         if not self.worker_error:

@@ -1,0 +1,42 @@
+{
+  "status": "completed",
+  "mode": "verify",
+  "s_ground_mm": 120.0,
+  "target_depth_mm": -2.0,
+  "final_dx_mm": 1.3190442886656797,
+  "final_dy_mm": -0.11913603959610669,
+  "final_radial_err_mm": 1.3244135424376309,
+  "blind_moves": [
+    {
+      "step": 144,
+      "dx_rem_cmd_mm": 20.978544288665375,
+      "target_mm": 20.978544288665375,
+      "actual_odom_mm": 19.6594999999997,
+      "last_loop_mm": 19.6594999999997,
+      "elapsed_s": 1.7000000000000008,
+      "stationary": true,
+      "odom_source": "mock",
+      "stale_wheels": [],
+      "imu_heading_used": false,
+      "imu_target_yaw_deg": null,
+      "imu_final_yaw_err_deg": null,
+      "imu_max_abs_yaw_err_deg": null,
+      "imu_fallback_reason": null
+    }
+  ],
+  "anomaly_events": [],
+  "approach_steps": 144,
+  "plunge": {
+    "stage1_target_mm": 110.0,
+    "z_after_fast_mm": 110.0,
+    "final_target_mm": 118.0,
+    "z_after_work_mm": 118.0,
+    "clearance_above_ground_mm": 2.0,
+    "vision_frozen_during_plunge": false,
+    "vision_frozen_after_retract": false,
+    "top_upper_limit_triggered": true,
+    "top_position_mm": 0.0
+  },
+  "sample_callback_result": null,
+  "timestamp_iso": "2026-12-20T07:53:57.668876+00:00"
+}

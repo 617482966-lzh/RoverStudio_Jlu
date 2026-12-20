@@ -1,7 +1,9 @@
+import math
 import struct
 import unittest
 from unittest.mock import patch
 
+from can_sdo_feedback import OBJECTS, crc16_ccitt
 from chassis_diagnostic import (TelemetryParser, decode_telemetry, encode_command,
                                 listen, select_port, xor_checksum)
 
@@ -133,6 +135,37 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(result['status'], 'error')
             self.assertTrue(result['execution_context']['is_app_container'])
             self.assertIn('run_chassis_test.cmd', result['error_hint'])
+
+    def test_listen_reports_high_res_sdo_chassis_velocity(self):
+        body = bytes((0x7B, 0)) + struct.pack('>10h', 4, 0, 0, 0, 0, 0, 0, 0, 0, 24000)
+        legacy = body + bytes((xor_checksum(body), 0x7D))
+        e2 = bytearray(250)
+        e2[:5] = b'\x7e\xe2\x01\xfa\x00'
+        struct.pack_into('<II', e2, 5, 1, 100)
+        e2[13:15] = bytes((12, 4))
+        widths = sum((OBJECTS[i]['width'] - 1) << (i * 2) for i in range(12))
+        for target, (node, raw_vel) in enumerate(((1, 50), (3, 50), (2, -50), (4, -50))):
+            off = 15 + target * 58
+            struct.pack_into('<BHHH', e2, off, node, 0xFFF, 0xFFF, 0)
+            e2[off + 7 : off + 10] = widths.to_bytes(3, 'little')
+            struct.pack_into('<I', e2, off + 14, raw_vel & 0xFFFFFFFF)
+        struct.pack_into('<H', e2, len(e2) - 3, crc16_ccitt(e2[:-3]))
+        e2[-1] = 0x7F
+        pkt = legacy + bytes(e2)
+        with patch('serial.Serial') as factory:
+            link = factory.return_value
+            link.in_waiting = len(pkt)
+            link.read.return_value = pkt
+            with patch('chassis_diagnostic.time.monotonic', side_effect=[0, 0, 2]):
+                result = listen('COM99', 115200, 1, False)
+        self.assertEqual(result['valid_frames'], 1)
+        self.assertEqual(result['sdo_frames'], 1)
+        self.assertEqual(result['last_chassis_velocity']['source'], 'sdo_velocity')
+        self.assertAlmostEqual(
+            result['last_chassis_velocity']['vx_m_s'],
+            math.pi * 0.15 * 5.0 / (8.0 * 60.0),
+            places=8,
+        )
 
 
 if __name__ == '__main__':

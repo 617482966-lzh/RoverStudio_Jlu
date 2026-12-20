@@ -3,5 +3,7 @@
     "cmake.useVsDeveloperEnvironment":  "never",
     "cmake.useCMakePresets":  "always",
     "cmake.sourceDirectory":  "${workspaceFolder}/car",
-    "cmake.cmakePath":  "${workspaceFolder}/car/.tools/cmake/bin/cmake.exe"
+    "cmake.cmakePath": "${workspaceFolder}/car/.tools/cmake/bin/cmake.exe",
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

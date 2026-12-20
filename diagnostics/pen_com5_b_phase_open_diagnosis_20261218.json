@@ -1,0 +1,152 @@
+{
+  "diagnosis_date": "2026-12-18",
+  "timezone": "Asia/Shanghai",
+  "user_symptom": "还是出现反向运动的问题",
+  "driver": {
+    "manufacturer": "深圳市格睿物联技术有限公司 (GRMOT)",
+    "model": "IRS42 一体式 485 总线型开环步进驱动器",
+    "port": "COM5",
+    "serial_params": "19200 8E1",
+    "slave_id": 1,
+    "model_reg_0x0000": 14100,
+    "fw_reg_0x0001": 101
+  },
+  "official_register_definitions": {
+    "0x0007": "当前主故障码（0=正常，Err0x05=MODBUS通讯错误，Err0x06=缺相报警）",
+    "0x0008": "当前错误子码（0=正常；0x51=CRC校验错误；0x62=B相缺相）",
+    "0x0009": "输入端口状态标志位（Bit0=X0）",
+    "0x000A": "输出端口状态标志位（Bit0=Y0）",
+    "0x000B_0x000C": "开环脉冲计数值（无物理编码器方向/失步检测）",
+    "0x000D": "当前实际电流 RMS (mA)",
+    "0x000E": "当前 A 相电流实时示数 (s16 mA)",
+    "0x000F": "当前 B 相电流实时示数 (s16 mA)",
+    "0x0011": "驱动器温度 (°C)",
+    "0x0024_0x002F": "闭环模式专用寄存器（IRS42 开环模式下保留）",
+    "0x0194": "最近一次故障主码",
+    "0x0195": "最近一次故障子码",
+    "0x019A": "通讯类故障信息（只读）",
+    "0x019C_0x019D": "驱动器底层故障信息低/高 16 位（只读）"
+  },
+  "root_cause": "B_PHASE_OPEN_CIRCUIT_HARDWARE_FAULT",
+  "summary": "所有软件/UI方向符号均与 PK_v1 一致且指令寄存器完全正确；实测从改代码前(19:49)至本次停机态(21:53)及全程2,706帧运动采样中，A相电流(0x000E)正常正负大幅摆动(-1039..+1236 mA)，而B相电流(0x000F)全程仅为 -17..+6 mA（0/2706帧超过20 mA），且有效电流(0x000D)严格符合单相公式 |I_A|/sqrt(2)、并在A相过零时跌至 0~3 mA。单相脉振磁场无固定旋转转向，起步或受阻即随机反向入步并伴随低速顿挫与 >=2 mm/s 堵转。",
+  "timeline_evidence": [
+    {
+      "ts": "2026-12-18 19:49:20",
+      "stage": "改代码前只读基线 (1200 mA / 10000 subdiv / 30-200-200)",
+      "r0D_rms_mA": 256,
+      "r0E_phaseA_mA": -361,
+      "r0F_phaseB_mA": -4,
+      "abs_A_div_sqrt2": 255.3,
+      "r07": 5,
+      "r08": 81,
+      "note": "0x0008=81(0x51)为历史Modbus CRC错误子码，并非缺相报警；此时B相已恒为-4 mA"
+    },
+    {
+      "ts": "2026-12-18 21:21:59",
+      "stage": "probe_log.json 上电失能静止与0x0039=1使能稳态",
+      "disabled_r0D_rms_mA": 193,
+      "disabled_r0E_phaseA_mA": 273,
+      "disabled_r0F_phaseB_mA": 0,
+      "enabled_r0D_rms_mA": 194,
+      "enabled_r0E_phaseA_mA": 275,
+      "enabled_r0F_phaseB_mA": 0
+    },
+    {
+      "ts": "2026-12-18 21:22:12",
+      "stage": "baseline_pos.json 上电使能静止基线 (1200 mA / 10000 subdiv)",
+      "r0D_rms_mA": 198,
+      "r0E_phaseA_mA": 281,
+      "r0F_phaseB_mA": 0,
+      "abs_A_div_sqrt2": 198.7
+    },
+    {
+      "ts": "2026-12-18 21:21:59 ~ 21:26:51",
+      "stage": "probe_log + phase1_log + phase3_log 全运动采样汇总",
+      "total_samples": 2706,
+      "breakdown": {
+        "probe_log": {
+          "n": 132,
+          "r0D_range": [3, 640],
+          "r0E_range": [-773, 906],
+          "r0F_range": [-14, 2],
+          "count_abs_r0F_gt_20mA": 0,
+          "count_r0D_le_10mA": 2
+        },
+        "phase1_log": {
+          "n": 1382,
+          "r0D_range": [0, 884],
+          "r0E_range": [-1039, 1236],
+          "r0F_range": [-17, 6],
+          "count_abs_r0F_gt_20mA": 0,
+          "count_r0D_le_10mA": 19
+        },
+        "phase3_log": {
+          "n": 1192,
+          "r0D_range": [0, 710],
+          "r0E_range": [-864, 1005],
+          "r0F_range": [-17, 4],
+          "count_abs_r0F_gt_20mA": 0,
+          "count_r0D_le_10mA": 49
+        }
+      },
+      "overall": {
+        "r0D_range": [0, 884],
+        "r0E_range": [-1039, 1236],
+        "r0F_range": [-17, 6],
+        "count_abs_r0E_gt_200mA": 2103,
+        "count_abs_r0F_gt_20mA": 0,
+        "count_r0D_le_10mA": 70
+      }
+    },
+    {
+      "ts": "2026-12-18 21:47:50 ~ 21:53:05",
+      "stage": "用户反馈持续反向运动后只读现场采样（未驱动电机）",
+      "r0D_rms_mA_2147": 362,
+      "r0D_rms_mA_2153": 360,
+      "r0E_phaseA_mA": -511,
+      "r0F_phaseB_mA_2147": -4,
+      "r0F_phaseB_mA_2153": -5,
+      "abs_A_div_sqrt2": 361.3,
+      "temp_C_0x0011": 31,
+      "cmd_pos_pulses": 1917727,
+      "cmd_pos_mm_at_5000": 76.709,
+      "config_regs": {
+        "0x001E_current_mA": 1500,
+        "0x001F_subdiv": 5000,
+        "0x0030_start_speed": 100,
+        "0x0031_acc_ms": 100,
+        "0x0032_dec_ms": 100,
+        "0x0033_max_speed_rpm": 300,
+        "0x0034_target_low": 59464,
+        "0x0035_target_high": 1,
+        "target_pulses_s32": 125000,
+        "target_mm_at_5000": 5.0,
+        "0x0037_servo_mode": 0,
+        "0x0038_stop_motor": 2,
+        "0x0039_enable": 1
+      },
+      "fault_regs": {
+        "0x0007_curr_err": 0,
+        "0x0008_curr_suberr": 0,
+        "0x0194_last_err": 5,
+        "0x0195_last_suberr": 87,
+        "0x019A_comm_fault": 0,
+        "0x019C_drv_fault_lo": 0,
+        "0x019D_drv_fault_hi": 0
+      },
+      "note": "0x0194=5/0x0195=87(0x57)仅为历史Modbus寄存器写入超限记录；当前驱动器无缺相锁死告警，导致开环脉冲计数0x000B/0x000C仍正常累计"
+    }
+  ],
+  "software_direction_audit": {
+    "controller": "pen/penetration_motor_control/controller.py (move_distance_up/move_sustain_up 负向, move_distance_down/move_sustain_down 正向)",
+    "fusion_worker": "fusion_control/main.py (pen_up_dist/sustain -> up, pen_down_dist/sustain -> down)",
+    "fusion_ui": "fusion_control/main_window.ui & main_window.py (penUpDistBtn/penUpSustainBtn -> up, penDownDistBtn/penDownSustainBtn -> down)",
+    "reference_pk_v1": "penetrometer_PK_v1/penetrometer_v1_1.py (up_sustain/up_distance 负向, anticlockwise_sustain/down_distance 正向)",
+    "conclusion": "上位机与历史 PK_v1 符号完全一致，0x0033(+300) 与 target(+125000) 下发正确"
+  },
+  "hardware_remediation_steps": [
+    "彻底断电后检查贯入电机到 IRS42 驱动器的 B+ / B- 相线插头、端子压接及内部焊点是否松脱、虚焊或断线",
+    "断电拔下电机相线插头，使用万用表电阻档分别测量 A+–A- 与 B+–B- 两相绕组阻值（正常两者应一致，约 1~5 Ω）：若 B+–B- 为开路(OL)，则 B 相引线或线圈断路；若两相绕组阻值正常一致且接线导通良好、但上电后 0x000F 仍恒为 ~0 mA，则 IRS42 驱动板 B 相 H 桥(MOSFET/驱动芯片)或电流采样通道损坏，需更换驱动器/一体机",
+    "修复后先上电，通过只读读取 0x000D/0x000E/0x000F 确认 B 相电流恢复至与 A 相正交对称（±数百~上千 mA），再进行正反转与速度测试"
+  ]
+}

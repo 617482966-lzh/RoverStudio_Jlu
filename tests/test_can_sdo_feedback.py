@@ -1,10 +1,12 @@
 """Offline checks of SDO wire values, validation and mixed-stream recovery."""
+import math
 import struct
 import unittest
 
 from can_sdo_feedback import (OBJECTS, COMPACT_MAX_FRAME_SIZE, SdoFeedbackParser,
-                              _decode_rle8, crc16_ccitt, decode_compact_feedback,
-                              decode_sdo_feedback)
+                              _decode_rle8, compute_sdo_chassis_velocity,
+                              crc16_ccitt, decode_compact_feedback,
+                              decode_sdo_feedback, resolve_chassis_velocity)
 
 
 def finalize(frame):
@@ -426,6 +428,129 @@ class SdoCompactStreamTests(unittest.TestCase):
         source = b"noise\x7e\xe4\x02" + (compact_frame(codec=0) + compact_frame()) * 25
         self.assertEqual(len(parser.feed(source)), 100)
         self.assertLessEqual(parser.buffered_bytes, COMPACT_MAX_FRAME_SIZE)
+
+
+class SdoChassisVelocityTests(unittest.TestCase):
+    @staticmethod
+    def _rows(vel_rpm_by_name, *, valid=True, fresh=True, unsupported=False):
+        rows = {}
+        for name in ("A", "B", "C", "D"):
+            if name not in vel_rpm_by_name:
+                continue
+            rows[name] = {
+                "name": name,
+                "fields": {
+                    "VELOCITY": {
+                        "value": vel_rpm_by_name[name],
+                        "valid": valid,
+                        "fresh": fresh,
+                        "unsupported": unsupported,
+                    }
+                },
+            }
+        return rows
+
+    def test_sdo_5rpm_and_1rpm_and_reverse_match_0_15m_kinematics(self):
+        v5 = math.pi * 0.15 * 5.0 / (8.0 * 60.0)
+        rows5 = self._rows({"A": 5.0, "B": 5.0, "C": -5.0, "D": -5.0})
+        res5 = resolve_chassis_velocity({"vx_m_s": 0.004, "wz_rad_s": 0.0}, rows5)
+        self.assertIsNotNone(res5)
+        self.assertEqual(res5["source"], "sdo_velocity")
+        self.assertAlmostEqual(res5["vx_m_s"], v5, places=9)
+        self.assertAlmostEqual(res5["wz_rad_s"], 0.0, places=9)
+        self.assertEqual(res5["legacy_vx_m_s"], 0.004)
+
+        # List form (from decode_sdo_feedback()["motors"]) produces identical result
+        self.assertEqual(
+            compute_sdo_chassis_velocity(list(rows5.values())),
+            compute_sdo_chassis_velocity(rows5),
+        )
+
+        # Ultra-low 1 rpm where legacy short truncates to 0
+        v1 = math.pi * 0.15 * 1.0 / (8.0 * 60.0)
+        rows1 = self._rows({"A": 1.0, "B": 1.0, "C": -1.0, "D": -1.0})
+        res1 = resolve_chassis_velocity({"vx_m_s": 0.0, "wz_rad_s": 0.0}, rows1)
+        self.assertEqual(res1["source"], "sdo_velocity")
+        self.assertAlmostEqual(res1["vx_m_s"], v1, places=9)
+
+        # Reverse -5 rpm
+        rows_rev = self._rows({"A": -5.0, "B": -5.0, "C": 5.0, "D": 5.0})
+        res_rev = resolve_chassis_velocity({"vx_m_s": -0.004, "wz_rad_s": 0.0}, rows_rev)
+        self.assertEqual(res_rev["source"], "sdo_velocity")
+        self.assertAlmostEqual(res_rev["vx_m_s"], -v5, places=9)
+
+    def test_sdo_velocity_safely_falls_back_on_missing_stale_unsupported_or_opposite_sign(self):
+        legacy = {"vx_m_s": 0.004, "wz_rad_s": 0.0}
+        # Missing motor D
+        partial = self._rows({"A": 5.0, "B": 5.0, "C": -5.0})
+        res_missing = resolve_chassis_velocity(legacy, partial)
+        self.assertEqual(res_missing["source"], "legacy_vx_mm_s")
+        self.assertEqual(res_missing["vx_m_s"], 0.004)
+
+        # Stale motor D
+        stale = self._rows({"A": 5.0, "B": 5.0, "C": -5.0, "D": -5.0})
+        stale["D"]["fields"]["VELOCITY"]["fresh"] = False
+        self.assertEqual(resolve_chassis_velocity(legacy, stale)["source"], "legacy_vx_mm_s")
+
+        # Unsupported motor A
+        unsup = self._rows({"A": 5.0, "B": 5.0, "C": -5.0, "D": -5.0})
+        unsup["A"]["fields"]["VELOCITY"]["unsupported"] = True
+        self.assertEqual(resolve_chassis_velocity(legacy, unsup)["source"], "legacy_vx_mm_s")
+
+        # Opposite sign when legacy magnitude >= 2 mm/s
+        opp = self._rows({"A": -20.0, "B": -20.0, "C": 20.0, "D": 20.0})
+        res_opp = resolve_chassis_velocity({"vx_m_s": 0.020, "wz_rad_s": 0.0}, opp)
+        self.assertEqual(res_opp["source"], "legacy_vx_mm_s")
+        self.assertEqual(res_opp["vx_m_s"], 0.020)
+
+    def test_balanced_partial_sdo_recovers_when_legacy_zeroed_on_stale_wheel(self):
+        v5 = math.pi * 0.15 * 5.0 / (8.0 * 60.0)
+        v10 = math.pi * 0.15 * 10.0 / (8.0 * 60.0)
+        legacy_zero = {"vx_m_s": 0.0, "wz_rad_s": 0.0}
+
+        # 3/4 fresh (A, B, C online; Motor D stale) + STM32 zeroed 24B output -> partial SDO recovers exact Vx/Wz
+        rows_no_d = self._rows({"A": 5.0, "B": 5.0, "C": -5.0, "D": 0.0})
+        rows_no_d["D"]["fields"]["VELOCITY"]["fresh"] = False
+        res_3 = resolve_chassis_velocity(legacy_zero, rows_no_d)
+        self.assertIsNotNone(res_3)
+        self.assertEqual(res_3["source"], "sdo_velocity_partial")
+        self.assertEqual(res_3["fresh_wheels"], ("A", "B", "C"))
+        self.assertEqual(res_3["stale_wheels"], ("D",))
+        self.assertAlmostEqual(res_3["vx_m_s"], v5, places=9)
+        self.assertAlmostEqual(res_3["wz_rad_s"], 0.0, places=9)
+
+        # Turning differential speeds with Motor D stale (left=5rpm, right=10rpm) remain kinematically exact
+        rows_turn = self._rows({"A": 5.0, "B": 5.0, "C": -10.0, "D": 0.0})
+        rows_turn["D"]["fields"]["VELOCITY"]["fresh"] = False
+        res_turn = resolve_chassis_velocity(None, rows_turn)
+        self.assertEqual(res_turn["source"], "sdo_velocity_partial")
+        self.assertAlmostEqual(res_turn["vx_m_s"], 0.5 * (v5 + v10), places=9)
+        self.assertAlmostEqual(res_turn["wz_rad_s"], (v10 - v5) / (0.42 + 0.45), places=9)
+
+        # 2/4 balanced (one left + one right fresh: A & C) still recovers
+        rows_ac = self._rows({"A": 5.0, "B": 0.0, "C": -5.0, "D": 0.0})
+        rows_ac["B"]["fields"]["VELOCITY"]["fresh"] = False
+        rows_ac["D"]["fields"]["VELOCITY"]["fresh"] = False
+        res_ac = resolve_chassis_velocity(legacy_zero, rows_ac)
+        self.assertEqual(res_ac["source"], "sdo_velocity_partial")
+        self.assertEqual(res_ac["stale_wheels"], ("B", "D"))
+        self.assertAlmostEqual(res_ac["vx_m_s"], v5, places=9)
+
+        # 2/4 unbalanced (left-only A & B, both C & D stale) must refuse partial SDO
+        rows_ab_only = self._rows({"A": 5.0, "B": 5.0, "C": 0.0, "D": 0.0})
+        rows_ab_only["C"]["fields"]["VELOCITY"]["fresh"] = False
+        rows_ab_only["D"]["fields"]["VELOCITY"]["fresh"] = False
+        self.assertIsNone(compute_sdo_chassis_velocity(rows_ab_only, allow_partial_balanced=True))
+        res_unbal = resolve_chassis_velocity(legacy_zero, rows_ab_only)
+        self.assertEqual(res_unbal["source"], "legacy_vx_mm_s")
+        self.assertEqual(res_unbal["vx_m_s"], 0.0)
+        self.assertEqual(res_unbal["stale_wheels"], ("C", "D"))
+
+        # Brand-new monitoring before any SDO arrives reports empty fresh/stale sets
+        empty_rows = {n: {"name": n, "node_id": None, "fields": {}} for n in "ABCD"}
+        res_empty = resolve_chassis_velocity(legacy_zero, empty_rows)
+        self.assertEqual(res_empty["source"], "legacy_vx_mm_s")
+        self.assertEqual(res_empty["stale_wheels"], ())
 
 
 if __name__ == "__main__":

@@ -130,58 +130,58 @@ int test(void) {
     command(ports[p],10,0,0);
     ${check('input_source==sources[p]&&!PS2_ON_Flag&&!Remote_ON_Flag&&!APP_ON_Flag&&!Allow_Recharge&&!nav_walk','Each binary UART takes control away from stale PS2/recharge modes')}
     ${check('!Zero_radius_Turn&&!smooth_control.VX&&near(Move_X,.01f)&&near(MOTOR_A.Target,.01f)&&near(MOTOR_D.Target,.01f)','Serial takeover restores normal drive mode and real four-wheel targets')}
-    ${check('shape()&&speeds(11,11,11,11)&&tx_batches==1','Every port produces four standard seven-byte RPDO3 commands at default 10 mm/s')}
+    ${check('shape()&&speeds(10,10,10,10)&&tx_batches==1','Every port produces four standard seven-byte RPDO3 commands at default 10 mm/s')}
   }
   prepare();command(2,1,0,0);
   ${check('shape()&&speeds(1,1,1,1)&&near(Move_X,.001f)','Smallest 1 mm/s command survives kinematics and integer motor-rpm packing')}
   command(2,100,0,0);
-  ${check('shape()&&speeds(112,112,112,112)&&near(MOTOR_A.Target,.1f)','100 mm/s reaches all four nodes at the existing speed limit')}
+  ${check('shape()&&speeds(101,101,101,101)&&near(MOTOR_A.Target,.1f)','100 mm/s reaches all four nodes at the existing speed limit')}
   command(2,-10,0,0);
-  ${check('shape()&&speeds(-11,-11,-11,-11)&&near(MOTOR_A.Target,-.01f)','Reverse command keeps signed UART and little-endian PDO directions')}
-  ${check('transmitted[0].data[3]==0xF5&&transmitted[0].data[4]==0xFF&&transmitted[0].data[5]==0xFF&&transmitted[0].data[6]==0xFF','Negative 11 rpm is transmitted as signed LE32 in RPDO3 bytes3..6')}
+  ${check('shape()&&speeds(-10,-10,-10,-10)&&near(MOTOR_A.Target,-.01f)','Reverse command keeps signed UART and little-endian PDO directions')}
+  ${check('transmitted[0].data[3]==0xF6&&transmitted[0].data[4]==0xFF&&transmitted[0].data[5]==0xFF&&transmitted[0].data[6]==0xFF','Negative 10 rpm is transmitted as signed LE32 in RPDO3 bytes3..6')}
   command(2,0,0,50);
-  ${check('shape()&&MOTOR_A.Target<0&&MOTOR_B.Target<0&&MOTOR_C.Target>0&&MOTOR_D.Target>0&&speeds(-24,-24,24,24)','Positive yaw reaches differential kinematics and correct physical motor signs')}
+  ${check('shape()&&MOTOR_A.Target<0&&MOTOR_B.Target<0&&MOTOR_C.Target>0&&MOTOR_D.Target>0&&speeds(-22,-22,22,22)','Positive yaw reaches differential kinematics and correct physical motor signs')}
   command(2,0,0,-50);
-  ${check('shape()&&speeds(24,24,-24,-24)','Negative yaw reverses all four physical motor commands')}
+  ${check('shape()&&speeds(22,22,-22,-22)','Negative yaw reverses all four physical motor commands')}
   command(2,10,0,50);
-  ${check('shape()&&speeds(-13,-13,35,35)','Combined translation/yaw preserves distinct left and right wheel speeds')}
+  ${check('shape()&&speeds(-11,-11,32,32)','Combined translation/yaw preserves distinct left and right wheel speeds')}
   command(2,10,100,0);
-  ${check('shape()&&speeds(11,11,11,11)','Unsupported lateral input does not suppress forward motion on four-wheel chassis')}
+  ${check('shape()&&speeds(10,10,10,10)','Unsupported lateral input does not suppress forward motion on four-wheel chassis')}
   command(2,200,0,0);
-  ${check('shape()&&speeds(112,112,112,112)&&near(MOTOR_C.Target,.1f)','Existing motor speed cap remains enforced')}
+  ${check('shape()&&speeds(101,101,101,101)&&near(MOTOR_C.Target,.1f)','Existing motor speed cap remains enforced')}
   ${check('MOTOR_A.Encoder==0&&MOTOR_B.Encoder==0&&MOTOR_C.Encoder==0&&MOTOR_D.Encoder==0&&MOTOR_A.position==0&&MOTOR_D.speed==0&&payload_speed(0)!=0','No SDO or encoder feedback is needed to queue a nonzero PDO control command')}
   command(2,0,0,0);
   ${check('shape()&&speeds(0,0,0,0)&&!Move_X&&!Move_Y&&!Move_Z','An explicit stop command queues zero rpm for every node')}
   command(2,10,0,0);saved=test_tick;test_tick=saved+500;Control_InputProcess();publish_targets();
-  ${check('input_source==INPUT_UART3&&shape()&&speeds(11,11,11,11)','Serial watchdog permits the exact 500 ms boundary')}
+  ${check('input_source==INPUT_UART3&&shape()&&speeds(10,10,10,10)','Serial watchdog permits the exact 500 ms boundary')}
   test_tick=saved+501;Control_InputProcess();publish_targets();
   ${check('input_source==INPUT_NONE&&shape()&&speeds(0,0,0,0)&&!Zero_radius_Turn','Expired commands stop all PDO motors after 500 ms without stale modes')}
   prepare();make_frame(a,10,0,0);make_frame(b,100,0,0);make_frame(c,-100,0,0);
   for(i=0;i<5;++i)byte(0,a[i]);for(i=0;i<11;++i)byte(2,b[i]);for(i=0;i<6;++i)byte(3,c[i]);
   Control_InputProcess();publish_targets();
-  ${check('input_source==INPUT_UART3&&input_parser[0].count==5&&input_parser[3].count==6&&shape()&&speeds(112,112,112,112)','Interleaved partial UART1/UART5 bytes cannot corrupt a complete UART3 command')}
+  ${check('input_source==INPUT_UART3&&input_parser[0].count==5&&input_parser[3].count==6&&shape()&&speeds(101,101,101,101)','Interleaved partial UART1/UART5 bytes cannot corrupt a complete UART3 command')}
   ++test_tick;for(i=5;i<11;++i)byte(0,a[i]);Control_InputProcess();publish_targets();
-  ${check('input_source==INPUT_UART1&&input_parser[3].count==6&&shape()&&speeds(11,11,11,11)','Completing UART1 uses its independent parser and takes control')}
+  ${check('input_source==INPUT_UART1&&input_parser[3].count==6&&shape()&&speeds(10,10,10,10)','Completing UART1 uses its independent parser and takes control')}
   ++test_tick;for(i=6;i<11;++i)byte(3,c[i]);Control_InputProcess();publish_targets();
-  ${check('input_source==INPUT_UART5&&shape()&&speeds(-112,-112,-112,-112)','Completing UART5 preserves its original negative frame and takes control')}
+  ${check('input_source==INPUT_UART5&&shape()&&speeds(-101,-101,-101,-101)','Completing UART5 preserves its original negative frame and takes control')}
   prepare();ps2(PSB_START,100);
   ${check('input_source==INPUT_PS2&&PS2_ON_Flag','Existing Start plus forward PS2 gesture remains a valid control source')}
   Zero_radius_Turn=2;command(0,10,0,0);
-  ${check('input_source==INPUT_UART1&&!PS2_ON_Flag&&!Zero_radius_Turn&&shape()&&speeds(11,11,11,11)','Valid serial motion exits PS2 neutral-stop mode and sends nonzero PDO')}
+  ${check('input_source==INPUT_UART1&&!PS2_ON_Flag&&!Zero_radius_Turn&&shape()&&speeds(10,10,10,10)','Valid serial motion exits PS2 neutral-stop mode and sends nonzero PDO')}
   ps2(0,100);publish_targets();
-  ${check('input_source==INPUT_UART1&&shape()&&speeds(11,11,11,11)','A continuously held old PS2 command cannot steal UART motion repeatedly')}
+  ${check('input_source==INPUT_UART1&&shape()&&speeds(10,10,10,10)','A continuously held old PS2 command cannot steal UART motion repeatedly')}
   ps2(PSB_START,100);
   ${check('input_source==INPUT_PS2&&PS2_ON_Flag','A fresh Start edge still permits explicit PS2 takeover')}
   Zero_radius_Turn=2;command(3,-10,0,0);
-  ${check('input_source==INPUT_UART5&&!PS2_ON_Flag&&!Zero_radius_Turn&&shape()&&speeds(-11,-11,-11,-11)','Serial can reclaim motion after a second PS2 switch without dead mode')}
+  ${check('input_source==INPUT_UART5&&!PS2_ON_Flag&&!Zero_radius_Turn&&shape()&&speeds(-10,-10,-10,-10)','Serial can reclaim motion after a second PS2 switch without dead mode')}
   prepare();SysVal.Time_count=999;command(2,10,0,0);
   ${check('input_source==INPUT_NONE&&shape()&&speeds(0,0,0,0)','Motion remains blocked during the documented ten-second startup interval')}
   SysVal.Time_count=1000;command(2,10,0,0);
-  ${check('input_source==INPUT_UART3&&shape()&&speeds(11,11,11,11)','A new command is accepted as soon as the startup interval completes')}
+  ${check('input_source==INPUT_UART3&&shape()&&speeds(10,10,10,10)','A new command is accepted as soon as the startup interval completes')}
   prepare();make_frame(a,10,0,0);a[9]^=1;for(i=0;i<11;++i)byte(2,a[i]);Control_InputProcess();publish_targets();
   ${check('input_source==INPUT_NONE&&shape()&&speeds(0,0,0,0)','Bad XOR frames cannot produce motor motion')}
   command(2,10,0,0);
-  ${check('input_source==INPUT_UART3&&shape()&&speeds(11,11,11,11)','A damaged frame does not prevent the following valid motion command')}
+  ${check('input_source==INPUT_UART3&&shape()&&speeds(10,10,10,10)','A damaged frame does not prevent the following valid motion command')}
   ${check('unused_math==0&&unused_smoothing==0','Four-wheel test paths execute no unrelated mocked steering or smoothing math')}
   return 0;
 }

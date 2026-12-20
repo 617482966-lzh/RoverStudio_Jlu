@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "C:\\Users\\www61\\OneDrive\\JLU\\pycharm_code\\RoverStudio_Jlu\\datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "415156d20132b93109b86edd4a229d0f68811d636a6ff29136f143f771a040ef",
+  "sync": false,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": false,
+  "comet": false,
+  "dvc": true,
+  "mlflow": false,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

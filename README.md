@@ -13,7 +13,14 @@ STM32 固件在 `car/`，上位机脚本在根目录。最新状态见 [CODEX_HA
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File car/scripts/build.ps1 -Preset debug
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File car/scripts/build.ps1 -Preset release
 
-# 上位机界面（本机已安装 common 环境）
+# 融合总控界面（整合车辆底盘与贯入剪切仪；双击 run_fusion_gui.cmd 也可直接启动）
+& C:\Users\www61\anaconda3\envs\common\python.exe fusion_control\main.py
+
+# 眼在手上（装法 A）桌面交互工作台 GUI 与手眼标定套件（双击 run_hand_eye_gui.cmd 也可启动；详见 hand_eye_calibration/README.md）
+& C:\Users\www61\anaconda3\envs\common\python.exe hand_eye_calibration\gui_app.py
+& C:\Users\www61\anaconda3\envs\common\python.exe -m unittest discover -s hand_eye_calibration/tests -v
+
+# 仅底盘上位机界面（本机已安装 common 环境）
 & C:\Users\www61\anaconda3\envs\common\python.exe chassis_control_gui.py
 
 # 固件原生回归 + 上位机离线测试，不打开串口
@@ -41,12 +48,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File car/scripts/run-regressi
 | CAN 通用任务与收发队列 | `car/HARDWARE/can.c/.h` |
 | 串口回传封装 | `car/HARDWARE/can_telemetry.c/.h` |
 | 串口 DMA | `car/HARDWARE/uart_telemetry.c/.h` |
-| 上位机 SDO 解码 | `can_sdo_feedback.py`、`protocol/motor_sdo_objects.json` |
-| 上位机控制、显示 | `chassis_control.py`、`chassis_control_gui.py` |
+| 上位机 SDO 解码与高精度车速 | `can_sdo_feedback.py`、`protocol/motor_sdo_objects.json` |
+| 上位机控制、显示与诊断 | `chassis_control.py`、`chassis_control_gui.py`、`chassis_diagnostic.py`、`chassis_motion_test.py`、`fusion_control/`、`hand_eye_calibration/` |
 | 编译、下载与回归 | `car/scripts/`、根目录 `tests/` |
 
 原 C 文件多为 GBK，修改时保留编码；Python、JSON 与新文档为 UTF-8。新增任务请遵循 `AGENTS.md`，将本轮需求和验证结果更新到项目文档。
 
 当前验证：三种ARM构建通过，13个固件脚本共390项独立检查通过，Python全量138项通过。已修正RPDO3 DLC7和CAN轮询公平性，兼容足量精简SDO回复；修复版已实际下载校验，用户确认车辆恢复动作，四节点SDO静态数据已读出。真实C压缩向量也已由Python对拍，稀疏样本组合124字节；实际采样率和物理单位校准仍待测量。原生回归使用本机Clang/LLD（可设置CLANG/LLD），GUI测试为offscreen模拟。证据与日志见CODEX_HANDOFF和diagnostics。
 
-最新UART DMA修复已下载：FIFO配置与启动顺序修正，三路实读完成1059包、错误0，用户确认持续反馈和电机数据显示恢复。详情见交接与diagnostics/runs/2026-12-05/feedback/feedback_validation_summary.json。
+最新全工程上位机统一同步（2026-12-19）：四驱等效轮径 `Hao_WheelDiameter = 0.15 m`、`0.1 rpm` 四轮 SDO 速度合成分辨率增强（自动消除 `24B X_speed short 1 mm/s` 低速截断、缺帧/过期/反号自动回退，统一由 `can_sdo_feedback.resolve_chassis_velocity()` 供 `ControlSession`、`fusion_control/`、`chassis_control_gui.py`、`chassis_diagnostic.py`、`chassis_motion_test.py` 与 `hand_eye_calibration/` 复用）及 `fusion_control/d455f_imu.py` RealSense `0x8007001f` 自动重试已完成并全部通过离线回归（`13 C + 47 SDO + 144 root + 15 fusion + 18 pen + 34 hand_eye_calibration`）。

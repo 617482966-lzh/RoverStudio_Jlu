@@ -165,6 +165,8 @@ for packet in parser.feed(received_bytes):
 
 解码函数不打开串口、不发送命令。现有串口 worker 复用同一连接进行被动接收，运动的启用、租约和停止逻辑单独保留。
 
+`can_sdo_feedback.py` 另提供 `compute_sdo_chassis_velocity()` 与 `resolve_chassis_velocity()`（默认按已实装四驱参数 `D = 0.15 m`、`ratio = 8.0`、轴距 `0.45 m`、轮距 `0.42 m`、`A/B=+1, C/D=-1`）：由于标准 24 字节底盘帧 `X_speed` 为有符号 `short`（`1 mm/s` 整型向零截断，例如 `5 rpm → 4.909 mm/s` 会被截断成 `4 mm/s`），上位机在四轮 `E2/E4` SDO `VELOCITY`（`606C:00`，`0.1 rpm`）全部 `valid & fresh & supported` 且与标准帧方向一致时优先合成为 `~0.0245 mm/s` 分辨率的 `vx_m_s / wz_rad_s`（标记 `source="sdo_velocity"`），否则自动回退标准 24 字节速度（`source="legacy_vx_mm_s"`）；`ControlSession.snapshot()` 原 `telemetry` 字段保持原始 24B 解码值不变，同时新增 `chassis_velocity` 供 `fusion_control/`、`hand_eye_calibration/`、`chassis_control_gui.py`、`chassis_diagnostic.py` 与 `chassis_motion_test.py` 统一使用。
+
 界面诊断已区分：未收到串口字节、仅收到标准底盘帧却无电机监测、收到不可解析字节、已收到监测但电机数据未就绪、对象不支持、过期以及有效零值。截图中 `A/--` 表示尚未解码出该轮监测节点；不能仅靠压缩或填 0 生成真实测量。SDO 查询由主控进行，上位机自动接收。
 
 ## 已完成的实机确认与后续校准

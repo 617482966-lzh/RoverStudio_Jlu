@@ -92,7 +92,7 @@ typedef struct
 //#define	  Tank_WheelDiameter 0.047
 #define	  Tank_WheelDiameter 0.043
 
-#define Hao_WheelDiameter 0.136
+#define Hao_WheelDiameter 0.15
 
 //ÔÂÇò³µ
 #define Moon_WheelDiameter 0.3f

@@ -51,6 +51,7 @@ class TelemetryParser:
         from can_sdo_feedback import SdoFeedbackParser
         self._framer = SdoFeedbackParser()
         self.sdo_frames = []
+        self.latest_sdo_motors = None
 
     @property
     def buffer(self):
@@ -58,7 +59,24 @@ class TelemetryParser:
 
     def feed(self, data):
         self.sdo_frames = self._framer.feed(data)
+        for sdo_frame in self.sdo_frames:
+            if sdo_frame.get('type') == 'sdo_dynamic':
+                self.latest_sdo_motors = sdo_frame.get('motors')
         return [decode_telemetry(frame) for frame in self._framer.legacy_frames]
+
+    def record_chunk(self, chunk, result):
+        """Parse incoming bytes and update legacy + high-resolution SDO velocity fields."""
+        from can_sdo_feedback import resolve_chassis_velocity
+        frames = self.feed(chunk)
+        result['valid_frames'] += len(frames)
+        result['sdo_frames'] = result.get('sdo_frames', 0) + len(self.sdo_frames)
+        result['last_frames'] = (result['last_frames'] + frames)[-3:]
+        if frames or self.sdo_frames:
+            result['last_chassis_velocity'] = resolve_chassis_velocity(
+                result['last_frames'][-1] if result['last_frames'] else None,
+                self.latest_sdo_motors,
+            )
+        return frames
 
 
 def decode_telemetry(frame):
@@ -205,7 +223,8 @@ def windows_execution_context():
 def listen(port, baud, seconds, send_stop=False, zero_probe=False):
     import serial
     result = {'port': port, 'baud': baud, 'rx_bytes': 0, 'tx_bytes': 0,
-              'valid_frames': 0, 'motion_verified': False, 'last_frames': [],
+              'valid_frames': 0, 'sdo_frames': 0, 'motion_verified': False,
+              'last_frames': [], 'last_chassis_velocity': None,
               'first_rx_hex': '', 'port_opened': False, 'rx_zero_bytes': 0,
               'command_acceptance': 'unverified'}
     link = serial.Serial(port=None, baudrate=baud, timeout=0.1, write_timeout=0.5)
@@ -222,9 +241,7 @@ def listen(port, baud, seconds, send_stop=False, zero_probe=False):
             result['first_rx_hex'] = first_rx.hex(' ')
             result['rx_bytes'] += len(chunk)
             result['rx_zero_bytes'] += chunk.count(0)
-            frames = parser.feed(chunk)
-            result['valid_frames'] += len(frames)
-            result['last_frames'] = (result['last_frames'] + frames)[-3:]
+            parser.record_chunk(chunk, result)
     try:
         link.open()
         result['port_opened'] = True

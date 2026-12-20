@@ -2,6 +2,7 @@
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
+import math
 import struct
 import time
 import unittest
@@ -23,7 +24,7 @@ def finish(frame):
 
 
 def dynamic_frame(nodes=(1, 3, 2, 4), valid=0xFFF, fresh=0xFFF, unsupported=0,
-                  zero_values=False):
+                  zero_values=False, velocity_raws=None):
     frame = bytearray(250)
     frame[:5] = b'\x7e\xe2\x01\xfa\x00'
     struct.pack_into('<II', frame, 5, 9, 123456)
@@ -39,6 +40,8 @@ def dynamic_frame(nodes=(1, 3, 2, 4), valid=0xFFF, fresh=0xFFF, unsupported=0,
         for i, value in enumerate(values):
             if i == 0 and not zero_values:
                 value -= target
+            elif i == 1 and velocity_raws is not None:
+                value = velocity_raws[target]
             struct.pack_into('<I', frame, offset + 10 + i * 4, value & 0xFFFFFFFF)
     return finish(frame)
 
@@ -251,6 +254,22 @@ class SdoControlIntegrationTests(unittest.TestCase):
         self.assertEqual(len(frames), 1)
         self.assertLessEqual(len(parser.buffer), 250)
 
+    def test_snapshot_exposes_high_res_sdo_velocity_without_mutating_raw_telemetry(self):
+        v5 = math.pi * 0.15 * 5.0 / (8.0 * 60.0)
+        self.session.receive(standard_frame(4) + dynamic_frame(velocity_raws=(50, 50, -50, -50)))
+        snap = self.session.snapshot()
+        self.assertEqual(snap['telemetry']['vx_m_s'], 0.004)
+        self.assertEqual(snap['chassis_velocity']['source'], 'sdo_velocity')
+        self.assertAlmostEqual(snap['chassis_velocity']['vx_m_s'], v5, places=8)
+        self.assertAlmostEqual(snap['chassis_velocity']['wz_rad_s'], 0.0, places=8)
+
+        # Once SDO goes stale, snapshot falls back to raw 24B telemetry
+        self.clock.advance(MONITOR_STALE_SECONDS + 0.1)
+        self.session.receive(standard_frame(4))
+        snap_stale = self.session.snapshot()
+        self.assertEqual(snap_stale['chassis_velocity']['source'], 'legacy_vx_mm_s')
+        self.assertEqual(snap_stale['chassis_velocity']['vx_m_s'], 0.004)
+
 
 class SdoGuiIntegrationTests(unittest.TestCase):
     @classmethod
@@ -376,6 +395,31 @@ class SdoGuiIntegrationTests(unittest.TestCase):
         self.assertEqual(link.frames, [encode_command()] * 10)
         self.assertFalse(link.is_open)
         self.assertFalse(worker.session.snapshot()['moving'])
+
+    def test_gui_feedback_status_shows_high_res_sdo_and_legacy_fallback(self):
+        self.session.receive(standard_frame(4) + dynamic_frame(velocity_raws=(50, 50, -50, -50)))
+        self.window.on_update(self.session.snapshot())
+        txt = self.window.feedback_status.text()
+        self.assertIn('[SDO 0.1rpm · D=0.15m]', txt)
+        self.assertIn('+4.91 mm/s', txt)
+        self.assertIn('Vx=+0.004 m/s', self.window.feedback_status.toolTip())
+
+        self.clock.advance(MONITOR_STALE_SECONDS + 0.1)
+        self.session.receive(standard_frame(4))
+        self.window.on_update(self.session.snapshot())
+        self.assertIn('[24B 1mm/s]', self.window.feedback_status.text())
+        self.assertIn('+4.0 mm/s', self.window.feedback_status.text())
+
+    def test_gui_feedback_status_shows_partial_wheel_degradation_when_motor_d_stale(self):
+        raw_e2 = bytearray(dynamic_frame(velocity_raws=(50, 50, -50, 0)))
+        # Clear Motor D (target index 3) fresh mask at offset 15 + 3 * 58 + 3
+        struct.pack_into('<H', raw_e2, 15 + 3 * 58 + 3, 0)
+        e2_no_d = finish(raw_e2)
+        self.session.receive(standard_frame(0) + e2_no_d)
+        self.window.on_update(self.session.snapshot())
+        txt = self.window.feedback_status.text()
+        self.assertIn('SDO 余轮降级(缺D轮)', txt)
+        self.assertIn('+4.91 mm/s', txt)
 
 
 if __name__ == '__main__':

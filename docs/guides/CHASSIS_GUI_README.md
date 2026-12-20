@@ -2,9 +2,9 @@
 
 更新日期：2026-12-05。当前固件位于 `car/`；先阅读 `CODEX_HANDOFF.md` 和 `docs/protocols/CAN_SDO反馈协议.md`。
 
-运行 `run_chassis_gui.cmd`，或使用 common 环境执行 `python chassis_control_gui.py`。界面复用同一串口进行命令发送和被动接收，不为监测另开串口，也不从 PC 发送 SDO 请求；SDO 查询由主控 CAN 任务完成。
+运行 `run_chassis_gui.cmd`，或使用 common 环境执行 `python chassis_control_gui.py`（亦可运行整合贯入仪的 `run_fusion_gui.cmd` / `fusion_control/main.py`）。界面自动优先匹配历史底盘适配器（`CH9102` `1A86:55D4` `SER=5A37020565` `COM9`）并排除蓝牙虚拟串口；复用同一串口进行命令发送和被动接收，不为监测另开串口，也不从 PC 发送 SDO 请求；SDO 查询由主控 CAN 任务完成。
 
-保留现有按住按钮、命令租约、松开/失焦/超时停止与断开前零速逻辑。新增只读四轮监测表，显示位置计数、实际 rpm、电流 A、驱动电压 V、温度、状态字、报警及数据有效性。原始与配置字段保存在 ControlSession 的 motor_monitoring 缓存，供二次开发。
+保留现有按住按钮、命令租约、松开/失焦/超时停止与断开前零速逻辑，并将底盘操控区调整为**左侧交互式汽车方向盘拖拽区 + 右侧 3×3 十字方向键（上前进、下后退、左左旋、右右旋、中停止）**：方向盘支持 `D前进`、`R倒车` 实车左打左倒直觉、`⟳原地` 与 `✥推拉` 模式，拖动期间不延长单次运动时长上限，松手或失焦立即回正并发送零速帧。新增只读四轮监测表，显示位置计数、实际 rpm、电流 A、驱动电压 V、温度、状态字、报警及数据有效性，同时在“指令发送与被动接收”区实时展示 `实测车速 Vx/Wz`（四轮 `0.1 rpm` SDO 有效时按 `D = 0.15 m` 显示高精度 `SDO 0.1rpm` 车速与 `mm/s`，否则自动回退显示 `24B 1mm/s`）。原始与配置字段保存在 ControlSession 的 motor_monitoring 与 chassis_velocity 缓存，供二次开发。
 
 界面会区分未收到、不支持、主控样本过期及 PC 接收过期；不会用目标速度充当实际测量。10 Hz 是主控查询/发布目标，不能从界面刷新率推定每个 SDO 对象都成功以10Hz采样。离线预览 `diagnostics/previews/2026-12-05/sdo_monitor_preview.png` 为模拟样本，不是实车数据。
 
